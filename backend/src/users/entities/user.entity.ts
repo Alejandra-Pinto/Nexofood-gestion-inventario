@@ -43,8 +43,10 @@ export class User {
    * En la base de datos la columna es únicamente 'password' (almacena el hash bcrypt).
    * Mapeamos la propiedad password_hash a la columna 'password' para que en la BD exista
    * una sola columna de contraseña y en el backend todo funcione transparentemente.
+   * select:false → nunca sale en las consultas (ni en relaciones como pedido.mesero);
+   * solo el login la pide de forma explícita en UsersService.findByCredencial.
    */
-  @Column({ name: 'password', type: 'varchar', length: 255 })
+  @Column({ name: 'password', type: 'varchar', length: 255, select: false })
   password_hash: string;
 
   @Column({ type: 'enum', enum: RolUsuario, default: RolUsuario.MESERO })

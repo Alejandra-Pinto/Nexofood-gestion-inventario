@@ -80,6 +80,14 @@ export const routes: Routes = [
         ],
       },
       {
+        // Cualquier usuario en sesión cambia su propia contraseña
+        path: 'cambiar-contrasena',
+        loadComponent: () =>
+          import('./features/cuenta/cambiar-password/cambiar-password').then(
+            (m) => m.CambiarPassword,
+          ),
+      },
+      {
         path: 'usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>
@@ -159,4 +167,4 @@ export const routes: Routes = [
   },
 
   { path: '**', redirectTo: 'login' },
-];
+];

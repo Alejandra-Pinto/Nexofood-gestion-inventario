@@ -50,6 +50,14 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  /** PATCH /auth/password -> el usuario en sesión cambia su propia contraseña */
+  cambiarPassword(password_actual: string, password_nueva: string) {
+    return this.http.patch<{ mensaje: string }>(`${this.api}/auth/password`, {
+      password_actual,
+      password_nueva,
+    });
+  }
+
   estaAutenticado(): boolean {
     return !!localStorage.getItem('access_token');
   }

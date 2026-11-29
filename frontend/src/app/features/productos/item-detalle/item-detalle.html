@@ -1,14 +1,97 @@
 <section class="card detalle-card" aria-labelledby="detalle-titulo">
   <div class="detalle-encabezado">
-    <h2 id="detalle-titulo">Detalle del ítem</h2>
-    <button type="button" class="btn btn-secundario" (click)="cerrado.emit()">Cerrar</button>
+    <h2 id="detalle-titulo">{{ editando() ? 'Editar ítem' : 'Detalle del ítem' }}</h2>
+    <div class="detalle-acciones">
+      @if (esAdmin() && item() && !cargando() && !error() && !editando()) {
+        <button type="button" class="btn btn-primario" data-testid="btn-editar" (click)="editar()">Editar</button>
+      }
+      <button type="button" class="btn btn-secundario" (click)="cerrado.emit()">Cerrar</button>
+    </div>
   </div>
 
   @if (cargando()) {
     <div class="esqueleto esq-detalle" aria-busy="true" aria-label="Cargando detalle"></div>
   } @else if (error()) {
     <div class="alerta alerta-error">⚠ No se pudo cargar el detalle del ítem.</div>
+  } @else if (editando() && item(); as i) {
+    <!-- Formulario de edición (solo Administrador) -->
+    <form class="detalle-form" [formGroup]="form" (ngSubmit)="guardar()" novalidate data-testid="form-editar">
+      <div class="campo">
+        <label for="ed-nombre">Nombre <span class="obligatorio">*</span></label>
+        <input id="ed-nombre" formControlName="nombre" maxlength="80" [class.invalido]="invalido('nombre')" />
+        @if (invalido('nombre')) {
+          <small class="error-txt">⚠ El nombre es obligatorio (máximo 80 caracteres).</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="ed-categoria">Categoría <span class="obligatorio">*</span></label>
+        <select id="ed-categoria" formControlName="id_categoria" [class.invalido]="invalido('id_categoria')">
+          @for (c of categorias(); track c.id_categoria) {
+            <option [ngValue]="c.id_categoria">{{ c.nombre }}</option>
+          } @empty {
+            <option [ngValue]="i.id_categoria">{{ categoria() }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="detalle-form-fila">
+        <div class="campo">
+          <label for="ed-minimo">Stock mínimo <span class="obligatorio">*</span></label>
+          <input id="ed-minimo" type="number" min="0" step="1" formControlName="stock_minimo"
+            [class.invalido]="invalido('stock_minimo')" />
+          @if (invalido('stock_minimo')) {
+            <small class="error-txt">⚠ Número entero mayor o igual a 0.</small>
+          }
+        </div>
+
+        @if (i.tipo_item === 'PRODUCTO') {
+          <div class="campo">
+            <label for="ed-precio">Precio de venta (COP) <span class="obligatorio">*</span></label>
+            <input id="ed-precio" type="number" min="1" step="1" formControlName="precio_venta"
+              [class.invalido]="invalido('precio_venta')" />
+            @if (invalido('precio_venta')) {
+              <small class="error-txt">⚠ Número entero mayor a 0.</small>
+            }
+          </div>
+        }
+
+        @if (form.controls.costo_fabricacion.enabled) {
+          <div class="campo">
+            <label for="ed-costo">Costo (solo admin) <span class="obligatorio">*</span></label>
+            <input id="ed-costo" type="number" min="0" step="1" formControlName="costo_fabricacion"
+              [class.invalido]="invalido('costo_fabricacion')" />
+            @if (invalido('costo_fabricacion')) {
+              <small class="error-txt">⚠ Número entero mayor o igual a 0.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <label class="detalle-check">
+        <input type="checkbox" formControlName="estado_activo" />
+        <span>{{ i.tipo_item === 'PRODUCTO' ? 'Disponible para la venta' : 'Insumo activo' }}</span>
+      </label>
+
+      <p class="ayuda">
+        Stock actual: <strong>{{ i.cantidad_stock }}</strong>. El stock se modifica con ingresos y salidas de inventario.
+      </p>
+
+      @if (errorGuardar()) {
+        <div class="alerta alerta-error" role="alert">⚠ {{ errorGuardar() }}</div>
+      }
+
+      <div class="detalle-form-botones">
+        <button type="button" class="btn btn-secundario" (click)="cancelarEdicion()" [disabled]="guardando()">Cancelar</button>
+        <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
   } @else if (item(); as i) {
+    @if (guardadoOk()) {
+      <div class="alerta alerta-ok detalle-ok" role="status">✓ Cambios guardados.</div>
+    }
     <h3 class="detalle-nombre">{{ i.nombre }}</h3>
 
     <dl class="detalle-datos">

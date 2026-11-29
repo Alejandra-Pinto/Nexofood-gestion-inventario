@@ -17,7 +17,8 @@
 
   <!-- HU-2.2 · Tarjeta "Ver detalles" (Prototipo 12). El costo solo aparece al Administrador -->
   @if (detalleId(); as id) {
-    <app-item-detalle [idItem]="id" [categoria]="categoriaDetalle()" (cerrado)="detalleId.set(null)" />
+    <app-item-detalle [idItem]="id" [categoria]="categoriaDetalle()" (cerrado)="detalleId.set(null)"
+      (actualizado)="reemplazar($event)" />
   }
 
   <!-- ===== Tarjeta con la tabla de ítems ===== -->

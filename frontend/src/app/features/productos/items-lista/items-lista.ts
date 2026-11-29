@@ -115,6 +115,13 @@ export class ItemsLista {
     this.items.update((lista) => [...lista, item].sort((a, b) => a.nombre.localeCompare(b.nombre)));
   }
 
+  /** El Administrador editó un ítem en la tarjeta de detalle: se actualiza la fila */
+  reemplazar(item: ItemInventario): void {
+    this.items.update((lista) =>
+      lista.map((i) => (i.id_item === item.id_item ? item : i)).sort((a, b) => a.nombre.localeCompare(b.nombre)),
+    );
+  }
+
   /** Quita los filtros de la tabla */
   limpiarFiltros(): void {
     this.filtroTipo.set('');
