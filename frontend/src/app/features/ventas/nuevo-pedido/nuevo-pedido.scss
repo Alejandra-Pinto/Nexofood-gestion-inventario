@@ -1,13 +1,6 @@
-/* Pantalla del mesero (prototipo "Mesa N" y "Nuevo choripán").
-   Responsiva: en celular es una sola columna con el total fijo abajo;
-   en tablet/escritorio los productos van a la izquierda y el total a la derecha. */
-.movil {
-  min-height: 100vh;
-  background: var(--fondo);
-  display: flex;
-  flex-direction: column;
-}
-
+/* Pantalla del mesero: pedido de la mesa y asistente "Nuevo choripán".
+   Celular: una columna con el total fijo abajo. Escritorio: productos a la izquierda y total a la derecha. */
+.movil { display: flex; flex-direction: column; }
 .contenedor {
   flex: 1;
   display: grid;
@@ -20,505 +13,330 @@
   padding: 24px 32px;
 }
 
-/* Barra negra con flecha atrás y subtítulo dorado */
+/* ---------- Encabezado de pantalla ---------- */
 .barra {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 18px 32px;
-  background: #1c1c1e;
-  color: #fff;
-  h1 { color: #fff; font-size: 1.2rem; margin: 0; }
-  p { margin: 2px 0 0; font-size: 0.78rem; color: var(--dorado); }
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+  h1 { font-size: 1.5rem; }
+  p { margin: 3px 0 0; font-size: 0.85rem; color: var(--muted); }
 }
 .volver {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--borde-campo);
   border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font: inherit;
-  font-size: 1.4rem;
-  line-height: 1;
+  background: var(--superficie);
+  color: var(--texto);
   text-decoration: none;
   cursor: pointer;
-  &:hover { background: rgba(255, 255, 255, 0.22); }
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+  svg { width: 18px; height: 18px; }
+  &:hover { border-color: var(--primario); color: var(--primario); }
+  &:active { transform: scale(0.94); }
+  &:focus-visible { outline: none; box-shadow: var(--anillo); }
 }
 
 .cuerpo { min-width: 0; }
-.centro { text-align: center; padding: 24px 0; }
+.centro { padding: 24px 0; text-align: center; }
+.esq-fila { height: 66px; margin-bottom: 10px; border-radius: 14px; }
 
-.titulo-seccion {
+/* ---------- Títulos de sección ---------- */
+.titulo-seccion, .titulo-categoria, .subtitulo {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.titulo-seccion { margin-bottom: 12px; }
+.titulo-categoria { margin: 22px 0 10px; }
+.subtitulo { margin: 24px 0 10px; }
+.titulo-paso { margin-bottom: 14px; font-size: 1.35rem; }
+.chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #ece5d9;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--texto);
 }
-.chip {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e6e9ef;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
 
-/* Botón punteado "+ Nuevo choripán" */
+/* ---------- Superficies seleccionables ---------- */
+.tarjeta, .fila, .opcion, .pan, .extra, .cantidad-chori {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+.fila, .opcion, .pan, .extra {
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.opcion, .pan, .extra { cursor: pointer; &:hover:not(:disabled, .seleccionada, .activo) { border-color: var(--borde-campo); box-shadow: var(--sombra-1); } &:active { transform: scale(0.99); } }
+.opcion:focus-visible, .pan:focus-visible, .fila-boton:focus-visible, .extra:has(:focus-visible) { outline: none; box-shadow: var(--anillo); }
+/* Elegido: borde vino y fondo suave, igual que en Cobrar */
+.fila.elegida, .opcion.seleccionada, .pan.seleccionada, .extra.activo {
+  border-color: var(--primario);
+  background: var(--primario-suave);
+  box-shadow: 0 0 0 1px var(--primario);
+}
+.fila.agotada, .opcion:disabled, .pan.sin-stock, .extra.sin-stock:not(.activo) { opacity: 0.6; }
+.opcion:disabled { cursor: not-allowed; }
+
+/* Imagen del producto: inicial sobre fondo de marca (no hay fotos en la BD) */
+.foto, .pan-foto, .icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+}
+.foto {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #7b272b, var(--brasa));
+  color: var(--dorado);
+  font-size: 1.5rem;
+}
+.icono { width: 38px; height: 38px; border-radius: 10px; background: var(--primario-suave); color: var(--primario); font-size: 1.1rem; }
+.pan-foto { height: 110px; background: linear-gradient(135deg, var(--dorado), var(--primario)); color: var(--marfil); font-size: 2.6rem; }
+
+/* ---------- Botón "+ Nuevo choripán" ---------- */
 .nuevo-chori {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
   margin-bottom: 12px;
-  border: 1.5px dashed #c99a9b;
-  border-radius: 12px;
+  padding: 15px 16px;
+  border: 1.5px dashed var(--primario);
+  border-radius: 14px;
   background: var(--primario-suave);
   color: var(--primario);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.18s var(--ease), transform 0.12s var(--ease);
   &:hover { background: #f1dcdc; }
+  &:active { transform: scale(0.99); }
+  &:focus-visible { outline: none; box-shadow: var(--anillo); }
 }
-.mas {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--primario);
-  color: #fff;
-  font-size: 1rem;
-}
+.mas { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--primario); color: #fff; font-size: 1.1rem; }
 
-/* Imagen del producto: inicial sobre fondo cálido (no hay fotos en la BD) */
-.foto {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #8b3a1e, #3b1a12);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.3rem;
-}
-
-/* Tarjeta de choripán en el pedido */
+/* ---------- Choripán configurado en el pedido ---------- */
 .tarjeta {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
+  align-items: flex-start;
+  gap: 14px;
   margin-bottom: 10px;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
+  padding: 14px;
+  box-shadow: var(--sombra-1);
+  animation: entra 0.32s var(--ease) both;
 }
-.tarjeta-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.tarjeta-precio {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  small { font-size: 0.72rem; }
-}
+.tarjeta-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; strong { font-size: 1.02rem; } }
+.tarjeta-precio { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; strong { font-size: 1.05rem; } small { font-size: 0.72rem; } }
+.config { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { padding: 2px 9px; border-radius: 99px; background: #fdf9ea; color: #8a6d12; font-size: 0.7rem; font-weight: 600; }
+.tag-combo { background: var(--primario-suave); color: var(--primario); }
+.nota-linea { font-size: 0.75rem; font-style: italic; color: var(--aviso); }
 
-/* Selector − n + */
+/* Selector − n + (el botón mide 36 px: cómodo para el dedo) */
 .cantidad {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  button {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid var(--borde);
-    background: var(--superficie);
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 99px;
+  background: var(--superficie);
+  button, .mini button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fondo);
+    color: var(--texto);
     font: inherit;
+    font-size: 1.2rem;
     font-weight: 700;
     cursor: pointer;
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.1s var(--ease);
+    &:hover:not(:disabled) { background: var(--primario-suave); color: var(--primario); }
+    &:active:not(:disabled) { transform: scale(0.9); }
+    &:disabled { opacity: 0.35; cursor: not-allowed; }
+    &:focus-visible { outline: none; box-shadow: var(--anillo); }
   }
-  span { min-width: 18px; text-align: center; font-weight: 700; }
+  span { min-width: 30px; text-align: center; font-family: var(--fuente-titulos); font-size: 1.15rem; font-weight: 600; }
 }
 
-.titulo-categoria {
-  margin: 18px 0 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--texto);
-}
-
-/* Filas de bebidas / adicionales */
-.filas { list-style: none; padding: 0; margin: 0 0 4px; display: flex; flex-direction: column; gap: 8px; }
-.fila {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
-  &.elegida { border-color: var(--dorado); box-shadow: 0 0 0 1px var(--dorado); }
-  &.agotada { opacity: 0.6; }
-}
+/* ---------- Bebidas, adicionales y demás categorías ---------- */
+.filas { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fila { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
 .fila-boton {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
   padding: 0;
-  border: none;
+  border: 0;
+  border-radius: 10px;
   background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
   &:disabled { cursor: not-allowed; }
 }
-.icono {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: #fdf8e6;
-  color: #8a6d12;
-  font-weight: 700;
-}
 .fila-nombre { flex: 1; font-weight: 500; }
-.agotado { display: block; color: var(--error); font-size: 0.72rem; }
+.agotado { display: block; font-size: 0.72rem; color: var(--error); }
 .precio { font-weight: 700; white-space: nowrap; }
-.mini { display: inline-flex; align-items: center; gap: 6px; }
-.mini button {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  border: 1px solid var(--borde);
-  background: var(--superficie);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.cant {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e6e9ef;
-  font-size: 0.75rem;
-  font-weight: 700;
-  &.activa { background: var(--primario); color: #fff; }
-}
+.mini { display: inline-flex; align-items: center; gap: 8px; button { width: 34px; height: 34px; border: 1px solid var(--borde-campo); border-radius: 50%; background: var(--superficie); font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; } }
+.cant { padding: 3px 9px; border-radius: 99px; background: #ece5d9; font-size: 0.75rem; font-weight: 700; &.activa { background: var(--primario); color: #fff; } }
 
-/* Paso "Elegí tu chori" */
-.titulo-paso { font-size: 1.05rem; color: var(--texto); margin-bottom: 12px; }
-.opciones { display: flex; flex-direction: column; gap: 10px; }
-.opcion {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  &.seleccionada { border-color: var(--dorado); box-shadow: 0 0 0 1px var(--dorado); }
-  &:disabled { opacity: 0.55; cursor: not-allowed; }
-}
-.opcion-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.cantidad-chori {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  font-weight: 600;
-}
-
-/* Panel con total y botón: a la derecha en pantallas grandes */
-.pie {
-  position: sticky;
-  top: 24px;
-  padding: 18px;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 14px;
-}
-
-/* Choripanes en dos columnas cuando hay espacio */
-@media (min-width: 1100px) {
-  .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 10px;
-  span { color: var(--muted); }
-  strong { font-size: 1.4rem; }
-}
-.btn-bloque { width: 100%; padding: 13px; }
-.vaciar { display: block; margin: 0 0 10px auto; font-size: 0.8rem; }
-.link {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--primario);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn-sm { padding: 6px 12px; font-size: 0.85rem; margin-left: 8px; }
-.error-txt { margin: 12px 0 0; }
-.alerta { margin-top: 12px; }
-.alerta-info { background: #eef4ff; color: #1e3a8a; border: 1px solid #c7d7fe; }
-
-/* Pedido activo (solo lectura) */
-.activo-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
-  .btn { align-self: flex-start; text-decoration: none; }
-}
-.detalle-config {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 8px;
-  margin-top: 2px;
-  font-size: 0.72rem;
-  color: var(--muted);
-  .nota { color: #b45309; font-style: italic; }
-}
-
-/* =====================================================================
-   HU-3.2 · Wizard "Nuevo choripán" (prototipos step-1, step-2, step-3)
-   ===================================================================== */
-
-/* Progreso: PASO n DE 3 · 33% Completado */
-.progreso {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 14px 32px 0;
-}
-.progreso-texto {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--texto);
-}
+/* ---------- Asistente: progreso ---------- */
+.progreso { width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px 32px 0; }
+.progreso-texto { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+.dorado { color: #8a6d12; } /* el dorado de marca sobre blanco no alcanza contraste para texto */
 .progreso-barras {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin-top: 8px;
-  span {
-    height: 5px;
-    border-radius: 99px;
-    background: #e2e5ea;
-    transition: background 0.2s ease;
-    &.llena { background: var(--dorado); }
-  }
+  span { height: 6px; border-radius: 99px; background: #e4ddd0; transition: background 0.3s var(--ease); &.llena { background: linear-gradient(90deg, var(--dorado), #e0be4a); } }
 }
-.dorado { color: var(--dorado); }
+.paso { animation: paso-entra 0.3s var(--ease) both; }
 
-/* Tarjeta de choripán configurado en el pedido */
-.config { display: flex; flex-wrap: wrap; gap: 4px; }
-.tag {
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: #fdf8e6;
-  color: #8a6d12;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-.tag-combo { background: var(--primario-suave); color: var(--primario); }
-.nota-linea { font-size: 0.75rem; color: #b45309; font-style: italic; }
-
-/* Paso 2: tarjetas de pan con imagen arriba */
+/* Paso 1 y 2 */
+.opciones { display: flex; flex-direction: column; gap: 10px; }
+.opcion { display: flex; align-items: center; gap: 14px; padding: 12px; font: inherit; text-align: left; }
+.opcion-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .panes { display: grid; gap: 14px; }
-.pan {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: 14px;
-  background: var(--superficie);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  &.seleccionada { border-color: var(--dorado); box-shadow: 0 0 0 1px var(--dorado); }
-  &.sin-stock { opacity: 0.65; }
-}
-.pan-foto {
-  height: 120px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #d9a25f, #7a4a1f);
-  color: #fff;
-  font-size: 2.4rem;
-  font-weight: 700;
-}
+.pan { display: flex; flex-direction: column; padding: 0; overflow: hidden; font: inherit; text-align: left; }
 .pan-info { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; small { font-size: 0.78rem; } }
 .pan-titulo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.badge-sel {
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: #fdf8e6;
-  color: #8a6d12;
-  font-size: 0.68rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.badge-agotado {
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: var(--error-suave);
-  color: var(--error);
-  font-size: 0.68rem;
-  font-weight: 700;
-}
+.badge-sel, .badge-agotado { padding: 3px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+.badge-sel { background: #fdf9ea; color: #8a6d12; }
+.badge-agotado { background: var(--error-suave); color: var(--error); }
 
-/* Paso 3: chips de aderezo y notas rápidas */
+/* Paso 3: aderezos, formato, adicionales y notas */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .chip-opcion {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--borde);
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--borde-campo);
   border-radius: 99px;
   background: var(--superficie);
+  color: var(--texto);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--texto);
   cursor: pointer;
-  &.activa { background: var(--dorado); border-color: var(--dorado); color: #fff; }
-  &.sin-stock:not(.activa) { opacity: 0.6; text-decoration: line-through; }
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+  &:hover:not(.activa) { border-color: var(--primario); }
+  &:active { transform: scale(0.97); }
+  &:focus-visible { outline: none; box-shadow: var(--anillo); }
+  &.activa { background: var(--brasa); border-color: var(--dorado); color: var(--marfil); }
+  &.sin-stock:not(.activa) { opacity: 0.55; text-decoration: line-through; }
 }
-.chip-nota.activa { background: var(--primario); border-color: var(--primario); }
-
-.subtitulo {
-  margin: 20px 0 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--texto);
-}
-
-/* Formato: toggle Individual / Combo */
 .formato {
   display: flex;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
+  border-radius: 14px;
+  background: var(--fondo);
   button {
     flex: 1;
-    padding: 10px 8px;
-    border: none;
-    border-radius: 9px;
+    min-height: 44px;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
     background: transparent;
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
     color: var(--texto);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
     cursor: pointer;
-    &.activo { background: var(--dorado); color: #fff; }
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+    &:focus-visible { outline: none; box-shadow: var(--anillo); }
+    &.activo { background: var(--brasa); color: var(--marfil); }
   }
 }
-
-/* Adicionales con checkbox (+$1.500) */
 .extras { display: flex; flex-direction: column; gap: 8px; }
-.extra {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
-  cursor: pointer;
-  input { width: 18px; height: 18px; margin: 0; accent-color: var(--dorado); }
-  &.activo { border-color: var(--dorado); box-shadow: 0 0 0 1px var(--dorado); }
-  &.sin-stock:not(.activo) { opacity: 0.65; }
-}
-.extra-nombre { flex: 1; font-weight: 600; font-size: 0.88rem; }
+.extra { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 14px; input { width: 20px; height: 20px; margin: 0; } }
+.extra-nombre { flex: 1; font-size: 0.9rem; font-weight: 600; }
+.nota-libre { margin-top: 8px; font-size: 0.92rem; resize: vertical; scroll-margin-bottom: 220px; }
+.preview-nota { margin: 8px 0 0; font-size: 0.78rem; color: var(--muted); }
+.nota-cocina { font-family: 'Courier New', Courier, monospace; font-weight: 700; color: var(--texto); }
+.cantidad-chori { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 10px 14px; font-weight: 600; }
 
-/* Notas para cocina */
-.nota-libre {
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  font: inherit;
-  font-size: 0.88rem;
-  resize: vertical;
-}
-.preview-nota { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); }
-.nota-cocina {
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: 700;
-  color: var(--texto);
-}
-
-/* Pie del wizard: resumen y subtotal en vivo */
-.resumen-config {
+/* ---------- Panel de total (derecha en escritorio, fijo abajo en celular) ---------- */
+.pie { position: sticky; top: 24px; padding: 20px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra-1); }
+.resumen-config { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 0.85rem; font-weight: 600; }
+.total {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  align-items: baseline;
+  margin-bottom: 12px;
+  span { font-weight: 600; color: var(--muted); }
+  strong { font-family: var(--fuente-titulos); font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; color: var(--primario); }
 }
+.btn-bloque { width: 100%; min-height: 50px; font-size: 1rem; }
+.vaciar { display: block; margin: 0 0 12px auto; font-size: 0.82rem; }
+.link { padding: 4px 0; border: 0; background: none; color: var(--primario); font: inherit; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
+.btn-sm { margin-left: 8px; padding: 7px 14px; font-size: 0.85rem; }
+.error-txt { margin: 12px 0 0; }
+.alerta { margin-top: 12px; }
+.alerta-info { background: #fdf9ea; color: #8a6d12; border: 1px solid #ecd98f; }
+.activo-info { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; .btn { align-self: flex-start; text-decoration: none; } }
+.detalle-config { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; font-size: 0.72rem; color: var(--muted); .nota { font-style: italic; color: var(--aviso); } }
 
+@keyframes entra { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes paso-entra { from { opacity: 0; transform: translateX(12px); } }
+
+/* Escritorio ancho: dos columnas de opciones */
 @media (min-width: 1100px) {
-  .panes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opciones, .panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Tablet y celular: una sola columna y el total fijo en la parte de abajo */
+/* Tablet y celular: una columna y el total fijo abajo */
 @media (max-width: 900px) {
   .contenedor { grid-template-columns: 1fr; gap: 0; padding: 16px 16px 0; }
   .barra { padding: 14px 16px; }
-  .progreso { padding: 12px 16px 0; }
+  .barra h1 { font-size: 1.3rem; }
+  .tarjeta .foto { width: 46px; height: 46px; border-radius: 12px; font-size: 1.2rem; }
+  .tarjeta { gap: 12px; }
+  .progreso { padding: 14px 16px 0; }
   .pie {
     position: sticky;
     top: auto;
     bottom: 0;
+    z-index: 5;
     margin: 16px -16px 0;
-    border-radius: 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
     border-width: 1px 0 0;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+    border-radius: 0;
+    box-shadow: 0 -8px 20px -10px rgb(42 15 17 / 0.25);
   }
+  .total { margin-bottom: 10px; strong { font-size: 1.7rem; } }
 }

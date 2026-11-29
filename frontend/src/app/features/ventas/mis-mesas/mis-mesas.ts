@@ -33,6 +33,16 @@ export class MisMesas {
   protected errorCarga = signal(false);
 
   protected nombreUsuario = computed(() => this.auth.usuarioActual()?.nombre ?? 'Mesero');
+
+  /** Cantidad de mesas por estado: se muestra en la leyenda */
+  protected resumen = computed(() => {
+    const total = { libre: 0, pendiente: 0, ocupada: 0 };
+    for (const m of this.mesas()) {
+      const clave = m.estado.toLowerCase() as keyof typeof total;
+      if (clave in total) total[clave]++;
+    }
+    return total;
+  });
   /** El cajero y el administrador también pueden tomar pedidos para llevar */
   protected puedeParaLlevar = computed(() => {
     const rol = this.auth.usuarioActual()?.rol?.toLowerCase();

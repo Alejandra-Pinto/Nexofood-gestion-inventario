@@ -1,106 +1,196 @@
 :host {
-  --vino: #6B2020;
-  --gold: #C9A227;
-  --bg: #F2F5F8;
-  --line: #E7EBF0;
-  --muted: #6E8095;
-  --red: #C0392B;
-  --ink: #111318;
-  display: block;
-  height: 100vh;
-  background: #E9EDF2;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  background: var(--fondo);
 }
 
 .login-container {
   width: 100%;
-  max-width: 900px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 10px 34px rgba(17,19,24,.13);
+  max-width: 980px;
+  background: var(--superficie);
+  border-radius: 22px;
+  box-shadow: 0 30px 60px -24px rgb(42 15 17 / 0.35), 0 2px 6px rgb(42 15 17 / 0.08);
   overflow: hidden;
 }
 
-.login {
-  display: flex;
-  min-height: 520px;
-}
+.login { display: flex; min-height: 600px; }
 
+/* ---------- Panel de marca ---------- */
 .lpanel {
-  width: 44%;
-  background: var(--vino);
-  color: #fff;
-  padding: 44px 40px;
+  position: relative;
+  width: 46%;
+  padding: 48px 44px 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  color: var(--marfil);
+  background:
+    radial-gradient(90% 55% at 0% 100%, rgb(201 162 39 / 0.24), transparent 62%),
+    linear-gradient(165deg, #7b272b 0%, var(--primario) 34%, var(--brasa) 100%);
 }
 
-.brand-header { gap: 12px; align-items: center; }
-.logo-box { width: 46px; height: 46px; background: rgba(255,255,255,.12); border-radius: 13px; display: flex; align-items: center; justify-content: center; }
-.brand-title { font-size: 19px; font-weight: 700; letter-spacing: .4px; }
-.brand-subtitle { font-size: 10px; font-weight: 600; color: var(--gold); letter-spacing: 1.6px; }
-.hero-title { font-size: 25px; font-weight: 700; margin-top: 46px; line-height: 1.28; letter-spacing: -.4px; }
-.hero-text { font-size: 12.5px; color: rgba(255,255,255,.66); margin-top: 12px; line-height: 1.6; }
-.footer-text { font-size: 10.5px; color: rgba(255,255,255,.45); }
+/* Troquel de comanda: semicirculos recortados sobre el borde, del color del formulario */
+.lpanel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  background: radial-gradient(circle at 12px 12px, var(--superficie) 6px, transparent 6.5px) 0 0 / 12px 24px repeat-y;
+  pointer-events: none;
+}
 
+.lpanel-logo { display: block; width: 170px; height: auto; }
+
+.hero-title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  color: var(--marfil);
+}
+.hero-text {
+  margin: 16px 0 0;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgb(245 239 230 / 0.75);
+}
+.footer-text { margin: 0; font-size: 0.78rem; color: rgb(245 239 230 / 0.5); }
+
+/* ---------- Formulario ---------- */
 .lform {
   flex: 1;
-  padding: 52px 56px;
+  min-width: 0;
+  padding: 56px 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.form-title { font-size: 23px; font-weight: 700; color: var(--vino); letter-spacing: -.3px; }
-.form-subtitle { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.lbl { font-size: 11px; font-weight: 600; color: #4A5A6E; margin-bottom: 6px; display: block; }
-.row { display: flex; align-items: center; }
-.grow { flex: 1; min-width: 0; }
+.mobile-header { text-align: center; margin-bottom: 28px; }
+.mobile-logo { width: 132px; height: auto; }
+.mobile-tag { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+.form-title { font-size: 2rem; line-height: 1.15; }
+.form-subtitle { margin: 8px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
+
+.form { margin-top: 30px; }
+.campo-login { margin-bottom: 18px; }
+.lbl { display: block; margin-bottom: 7px; font-size: 0.85rem; font-weight: 600; color: var(--texto); }
 
 .inp {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 11px 13px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: border-color 0.2s;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  color: var(--muted);
+  background: var(--superficie);
+  border: 1px solid var(--borde-campo);
+  border-radius: 12px;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
-.inp:focus-within { border-color: var(--vino); }
-.inp.err { border-color: var(--red); background: #FFF8F7; }
+.inp:hover { border-color: var(--borde-hover); }
+.inp:focus-within { border-color: var(--primario); box-shadow: var(--anillo-campo); color: var(--primario); }
+.inp.err { border-color: var(--error); background: var(--error-suave); color: var(--error); }
+.inp.err:focus-within { box-shadow: var(--anillo-error); }
 
-.reset-input {
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 13px;
-  color: var(--ink);
+.ico { width: 18px; height: 18px; flex-shrink: 0; }
+.ico-hint { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* El campo real no pinta nada propio: el contenedor .inp lleva borde y foco */
+.reset-input,
+.reset-input:hover,
+.reset-input:focus {
+  flex: 1;
+  min-width: 0;
   width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 1rem;
+  color: var(--texto);
 }
 
-.hint { font-size: 10.5px; color: var(--red); margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+.toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease);
+}
+.toggle svg { width: 19px; height: 19px; }
+.toggle:hover { background: rgb(0 0 0 / 0.05); }
+.toggle:focus-visible { outline: 2px solid var(--dorado); outline-offset: 0; }
 
-.btn { font-size: 13.5px; font-weight: 600; border-radius: 9px; border: none; cursor: pointer; }
-.btn.pri { background: var(--vino); color: #fff; }
-.submit-btn { width: 100%; padding: 12px; margin-top: 22px; transition: opacity 0.2s; }
-.submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 7px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--error);
+  animation: aparecer 0.2s var(--ease) both;
+}
 
-.options-row { justify-content: space-between; margin-top: 15px; }
-.footer-note { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 16px; }
+.alerta-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--error-borde);
+  border-radius: 12px;
+  background: var(--error-suave);
+  color: var(--error);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  animation: aparecer 0.2s var(--ease) both, temblar 0.4s 0.05s ease-in-out both;
+}
+
+.submit-btn { width: 100%; min-height: 50px; margin-top: 20px; font-size: 1rem; border-radius: 12px; }
+
+.footer-note { margin: 18px 0 0; font-size: 0.8rem; line-height: 1.5; text-align: center; color: var(--muted); }
+
+/* ---------- Entrada: una sola secuencia al cargar ---------- */
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } }
+@keyframes temblar { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+.lpanel-logo, .hero-title, .hero-text, .footer-text, .form-head, .mobile-header, .form {
+  animation: subir 0.7s var(--ease) both;
+}
+.lpanel-logo, .mobile-header { animation-delay: 0s; }
+.hero-title { animation-delay: 0.1s; }
+.hero-text { animation-delay: 0.18s; }
+.footer-text { animation-delay: 0.26s; }
+.form-head { animation-delay: 0.08s; }
+.form { animation-delay: 0.16s; }
 
 .mobile-only { display: none; }
 
 @media (max-width: 768px) {
-  :host { background: #fff; align-items: flex-start; padding-top: 50px; }
-  .login-container { box-shadow: none; border-radius: 0; }
+  :host { align-items: flex-start; padding: 0; background: var(--superficie); }
+  .login-container { max-width: none; border-radius: 0; box-shadow: none; }
+  .login { min-height: 100dvh; }
   .desktop-only { display: none !important; }
   .mobile-only { display: block; }
-  .lform { padding: 30px 24px; }
-  
-  .mobile-header { text-align: center; margin-bottom: 40px; }
-  .logo-box-mobile { width: 60px; height: 60px; background: var(--gold); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto; }
+  .lform { justify-content: flex-start; padding: 36px 24px 32px; }
+  .form-title { font-size: 1.7rem; }
 }

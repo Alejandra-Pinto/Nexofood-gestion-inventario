@@ -1,15 +1,15 @@
 <!-- Formulario "Nuevo producto" (estilo del prototipo 18) -->
-<form class="card formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+<form class="card formulario-tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
   <h2>Nuevo producto o insumo</h2>
-  <p class="descripcion">Registra los productos que se venden y los insumos con su stock inicial.</p>
+  <p class="formulario-descripcion">Registra los productos que se venden y los insumos con su stock inicial.</p>
 
   <!-- Tipo de ítem: dos botones (como "Ingreso / Egreso" del prototipo) -->
   <span class="etiqueta">Tipo de ítem <span class="obligatorio">*</span></span>
-  <div class="tipos" role="radiogroup">
-    <button type="button" class="tipo" [class.seleccionado]="esProducto()" (click)="seleccionarTipo('PRODUCTO')">
+  <div class="tipos segmentado" role="radiogroup" aria-label="Tipo de ítem">
+    <button type="button" class="tipo segmento" [class.seleccionado]="esProducto()" (click)="seleccionarTipo('PRODUCTO')">
       Producto
     </button>
-    <button type="button" class="tipo" [class.seleccionado]="!esProducto()" (click)="seleccionarTipo('INSUMO')">
+    <button type="button" class="tipo segmento" [class.seleccionado]="!esProducto()" (click)="seleccionarTipo('INSUMO')">
       Insumo
     </button>
   </div>
@@ -45,7 +45,7 @@
   </div>
 
   <!-- Stock inicial y stock mínimo -->
-  <div class="fila">
+  <div class="campos-fila">
     <div class="campo">
       <label for="stock">Stock inicial <span class="obligatorio">*</span></label>
       <input id="stock" type="number" min="0" step="1" formControlName="cantidad_stock"
@@ -70,10 +70,10 @@
   </div>
 
   <!-- Costo y precio (con el símbolo $ como en el prototipo) -->
-  <div class="fila">
+  <div class="campos-fila">
     <div class="campo">
       <label for="costo">{{ esProducto() ? 'Costo de producción' : 'Costo de compra' }} <span class="obligatorio">*</span></label>
-      <div class="moneda">
+      <div class="campo-moneda">
         <span>$</span>
         <input id="costo" type="number" min="0" step="1" formControlName="costo_fabricacion"
           [class.invalido]="invalido('costo_fabricacion')" />
@@ -87,7 +87,7 @@
     @if (esProducto()) {
       <div class="campo">
         <label for="precio">Precio de venta <span class="obligatorio">*</span></label>
-        <div class="moneda">
+        <div class="campo-moneda">
           <span>$</span>
           <input id="precio" type="number" min="1" step="1" formControlName="precio_venta"
             [class.invalido]="invalido('precio_venta')" />
@@ -108,7 +108,7 @@
 
   <!-- Pie: mensaje de éxito a la izquierda y botones a la derecha (prototipo 18) -->
   <div class="pie">
-    <div class="pie-mensaje">
+    <div class="pie-mensaje" aria-live="polite">
       @if (exito()) {
         <div class="alerta alerta-ok">✓ {{ exito() }}</div>
       }

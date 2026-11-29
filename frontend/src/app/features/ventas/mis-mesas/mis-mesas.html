@@ -1,48 +1,57 @@
 <!-- HU-3.1 · SCRUM-146 Mis mesas (prototipo del mesero) -->
-<div class="movil">
-  <header class="barra">
-    <div>
-      <h1>Mis mesas</h1>
-      <p>{{ nombreUsuario() }} · Selección rápida</p>
+<header class="encabezado">
+  <div>
+    <h1>Mis mesas</h1>
+    <p class="subtitulo">{{ nombreUsuario() }} · Selección rápida</p>
+  </div>
+  <nav class="accesos">
+    @if (puedeParaLlevar()) {
+      <a class="btn btn-secundario" routerLink="/ventas/nuevo-pedido">Para llevar</a>
+    }
+    @if (puedeCobrar()) {
+      <a class="btn btn-primario" routerLink="/ventas/cobrar">Cobrar</a>
+    }
+  </nav>
+</header>
+
+<div class="cuerpo">
+  @if (cargando()) {
+    <div class="mesas" aria-busy="true" aria-label="Cargando mesas">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="mesa-esqueleto esqueleto"></div>
+      }
     </div>
-    <nav class="accesos">
-      @if (puedeParaLlevar()) {
-        <a routerLink="/ventas/nuevo-pedido">Para llevar</a>
+  } @else if (errorCarga()) {
+    <div class="alerta alerta-error error-carga">
+      <span>⚠ No se pudieron cargar las mesas. Revise que el backend esté corriendo.</span>
+      <button type="button" class="btn btn-secundario btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="mesas">
+      @for (m of mesas(); track m.numero) {
+        <button
+          type="button"
+          [class]="'mesa estado-' + m.estado.toLowerCase()"
+          [attr.aria-label]="'Mesa ' + m.numero + ', ' + (enCurso(m) ? 'atendiendo' : etiqueta[m.estado])"
+          (click)="abrir(m)"
+        >
+          <span class="mesa-etq">Mesa</span>
+          <span class="mesa-num">{{ m.numero }}</span>
+          <span class="badge-mesa"><i class="punto" aria-hidden="true"></i>{{ enCurso(m) ? 'Atendiendo' : etiqueta[m.estado] }}</span>
+          @if (m.id_pedido) {
+            <small class="mesa-pedido">#{{ m.id_pedido }} · {{ m.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</small>
+          }
+        </button>
       }
-      @if (puedeCobrar()) {
-        <a routerLink="/ventas/cobrar">Cobrar</a>
-      }
-    </nav>
-  </header>
+    </div>
 
-  <div class="cuerpo">
-    @if (cargando()) {
-      <p class="muted centro">Cargando mesas…</p>
-    } @else if (errorCarga()) {
-      <div class="alerta alerta-error">
-        ⚠ No se pudieron cargar las mesas. Revise que el backend esté corriendo.
-        <button type="button" class="btn btn-secundario btn-sm" (click)="cargar()">Reintentar</button>
-      </div>
-    } @else {
-      <div class="mesas">
-        @for (m of mesas(); track m.numero) {
-          <button type="button" class="mesa" [class]="'mesa estado-' + m.estado.toLowerCase()" (click)="abrir(m)">
-            <span class="punto" aria-hidden="true"></span>
-            <strong>Mesa {{ m.numero }}</strong>
-            <span class="badge-mesa">{{ enCurso(m) ? 'Atendiendo' : etiqueta[m.estado] }}</span>
-            @if (m.id_pedido) {
-              <small class="muted">#{{ m.id_pedido }} · {{ m.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</small>
-            }
-          </button>
-        }
-      </div>
-
+    <div class="pie">
       <ul class="leyenda">
-        <li><span class="punto libre"></span> Libre</li>
-        <li><span class="punto pendiente"></span> Pendiente (enviado a caja)</li>
-        <li><span class="punto ocupada"></span> Ocupada</li>
+        <li><i class="punto libre"></i> Libre <b>{{ resumen().libre }}</b></li>
+        <li><i class="punto pendiente"></i> Pendiente (enviado a caja) <b>{{ resumen().pendiente }}</b></li>
+        <li><i class="punto ocupada"></i> Ocupada <b>{{ resumen().ocupada }}</b></li>
       </ul>
       <button type="button" class="link actualizar" (click)="cargar()">Actualizar</button>
-    }
-  </div>
+    </div>
+  }
 </div>

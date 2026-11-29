@@ -1,50 +1,33 @@
-.encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 32px;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-  h1 { font-size: 1.5rem; }
-  .btn { text-decoration: none; white-space: nowrap; }
-}
-.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-.pagina { display: flex; flex-direction: column; gap: 20px; padding: 24px 32px; }
-.tabla-card { padding: 20px 24px; min-width: 0; }
-.tabla-wrap { overflow-x: auto; }
+.tabla-card { padding: 22px 24px; min-width: 0; }
+.centro { text-align: center; }
+.esq-fila { height: 56px; margin-bottom: 8px; border-radius: 10px; }
+.check { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--primario); }
+
+/* Tabla de usuarios */
 .tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  th {
-    padding: 10px 12px; text-align: left; font-size: 0.72rem;
-    text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--borde);
-  }
-  td { padding: 12px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
-  .nombre { font-weight: 500; }
+  .nombre { display: flex; align-items: center; gap: 10px; }
   .permisos-txt { white-space: normal; min-width: 160px; font-size: 0.85rem; }
   tr.seleccionada td { background: var(--primario-suave); }
 }
-.check { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--primario); }
-.centro { text-align: center; }
-
-.link {
-  border: 0;
-  background: none;
-  color: var(--primario);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
+.avatar-mini {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dorado), var(--primario));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 /* HU-1.4: panel de edición del usuario seleccionado */
-.panel { padding: 20px 24px; }
-.panel-encabezado { margin-bottom: 16px; h2 { font-size: 1.05rem; } }
+.panel { padding: 22px 24px; scroll-margin-top: 72px; animation: aparecer-tarjeta 0.3s var(--ease) both; }
+.panel-encabezado { margin-bottom: 16px; h2 { font-size: 1.15rem; } }
+.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
 .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
-.opcion { display: flex; align-items: center; gap: 10px; padding: 11px 0; font-size: 0.9rem; cursor: pointer; }
+.opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.9rem; cursor: pointer; }
 
 .funcionalidades { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; legend { margin-bottom: 8px; } }
 .lista-permisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
@@ -54,17 +37,25 @@
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 12px;
+  background: var(--superficie);
   cursor: pointer;
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
   span { display: flex; flex-direction: column; gap: 2px; }
   strong { font-size: 0.9rem; }
   small { font-size: 0.78rem; }
-  &.marcado { border-color: var(--primario); background: var(--primario-suave); }
+  &:hover:not(.marcado) { border-color: var(--borde-hover); }
+  &:has(:focus-visible) { box-shadow: var(--anillo); }
+  &.marcado { border-color: var(--primario); background: var(--primario-suave); box-shadow: 0 0 0 1px var(--primario); }
 }
 
-.acciones { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-
-@media (max-width: 640px) {
-  .encabezado, .pagina { padding: 16px; }
-  .acciones .btn { flex: 1; }
+@media (max-width: 720px) {
+  .tabla-datos .nombre { display: flex; justify-content: flex-start; text-align: left; }
+  .tabla-datos tr { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; }
+  .tabla-datos td { width: auto; padding: 0; font-size: 0.82rem; }
+  .tabla-datos td[data-label]::before { display: none; }
+  .tabla-datos .celda-titulo { order: -2; flex: 1 1 calc(100% - 100px); font-size: 1rem; }
+  .tabla-datos td[data-label='Estado'] { order: -1; }
+  .tabla-datos td[data-label='Funcionalidades'] { flex: 1 1 100%; text-align: left; }
+  .tabla-datos td:last-child { flex: 1 1 100%; margin-top: 4px; .btn { width: 100%; min-height: 44px; } }
 }

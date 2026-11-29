@@ -1,17 +1,35 @@
-<div class="layout">
+<div class="layout" [class.menu-abierto]="menuAbierto()">
+  <!-- ===================== BARRA SUPERIOR (solo móvil) ===================== -->
+  <header class="topbar">
+    <button
+      type="button"
+      class="btn-menu"
+      (click)="alternarMenu()"
+      aria-controls="menu-lateral"
+      [attr.aria-expanded]="menuAbierto()"
+      [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+    >
+      <span class="barras" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <img class="topbar-logo" src="logo-chori-claro.png" alt="Chori Company" width="48" height="37" />
+  </header>
+
+  <!-- Fondo oscuro detrás del menú abierto: al tocarlo se cierra -->
+  <div class="velo" (click)="cerrarMenu()" aria-hidden="true"></div>
+
   <!-- ===================== MENÚ LATERAL ===================== -->
-  <aside class="sidebar">
-    <!-- Logo (frontend/public/logo-chori.png) y nombre del negocio -->
+  <aside id="menu-lateral" class="sidebar" [class.abierto]="menuAbierto()">
+    <!-- Logo (frontend/public/logo-chori-claro.png, variante para fondo oscuro) y nombre del negocio -->
     <div class="marca-box">
-      <img class="logo" src="logo-chori.png" alt="Logo Chori Company" />
-      <strong class="marca">Chori Company</strong>
+      <img class="logo" src="logo-chori-claro.png" alt="Logo Chori Company" width="150" height="116" />
+      <strong class="marca solo-lectores">Chori Company</strong>
     </div>
 
     <!-- Opciones del menú: las que no tienen ruta se muestran deshabilitadas -->
     <nav class="menu">
       @for (op of menu; track op.texto) {
         @if (op.ruta) {
-          <a class="menu-item" [routerLink]="op.ruta" routerLinkActive="activo">
+          <a class="menu-item" [routerLink]="op.ruta" routerLinkActive="activo" (click)="cerrarMenu()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="op.icono" /></svg>
             {{ op.texto }}
           </a>

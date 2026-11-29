@@ -5,7 +5,7 @@
   </div>
 
   @if (cargando()) {
-    <p class="muted">Cargando…</p>
+    <div class="esqueleto esq-detalle" aria-busy="true" aria-label="Cargando detalle"></div>
   } @else if (error()) {
     <div class="alerta alerta-error">⚠ No se pudo cargar el detalle del ítem.</div>
   } @else if (item(); as i) {

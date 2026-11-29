@@ -1,14 +1,14 @@
 <!-- Formulario de registro de ingresos -->
 <app-financiero-tabs />
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Registrar ingreso</h1>
-    <p class="subtitulo">Ingresos que no provienen de ventas: aportes, base de caja, préstamos y otros.</p>
+    <p class="pagina-subtitulo">Ingresos que no provienen de ventas: aportes, base de caja, préstamos y otros.</p>
   </div>
 </header>
 
-<div class="pagina">
-  <section class="card formulario">
+<div class="pagina-doble">
+  <section class="card formulario-tarjeta">
     <div class="titulo-form">
       <h2>Nuevo ingreso</h2>
       <span class="chip-ingreso">Ingreso</span>
@@ -25,10 +25,10 @@
       }
     </div>
 
-    <div class="fila">
+    <div class="campos-fila">
       <div class="campo">
         <label for="monto">Monto <span class="obligatorio">*</span></label>
-        <div class="moneda">
+        <div class="campo-moneda">
           <span>$</span>
           <input id="monto" type="number" min="1" step="1" placeholder="0"
             [class.invalido]="intento() && errorMonto()"
@@ -50,9 +50,9 @@
     </div>
 
     <span class="etiqueta">Medio de pago <span class="obligatorio">*</span></span>
-    <div class="medios" role="radiogroup" aria-label="Medio de pago">
+    <div class="medios fichas" role="radiogroup" aria-label="Medio de pago">
       @for (m of medios; track m.valor) {
-        <button type="button" class="medio" role="radio" [attr.aria-checked]="medio() === m.valor"
+        <button type="button" class="medio ficha" role="radio" [attr.aria-checked]="medio() === m.valor"
           [class.seleccionado]="medio() === m.valor" (click)="medio.set(m.valor)">
           {{ m.texto }}
         </button>
@@ -86,7 +86,7 @@
       <div class="alerta alerta-error">⚠ {{ errorGeneral() }}</div>
     }
 
-    <div class="acciones">
+    <div class="formulario-acciones">
       <button type="button" class="btn btn-secundario" [disabled]="enviando()" (click)="limpiar()">Cancelar</button>
       <button type="button" class="btn btn-primario" [disabled]="enviando()" (click)="registrar()">
         {{ enviando() ? 'Registrando…' : 'Registrar ingreso' }}
@@ -104,7 +104,11 @@
     </div>
 
     @if (cargando()) {
-      <p class="muted centro">Cargando ingresos…</p>
+      <div aria-busy="true" aria-label="Cargando ingresos">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="esq-mov esqueleto"></div>
+        }
+      </div>
     } @else if (errorCarga()) {
       <div class="alerta alerta-error">
         ⚠ No se pudieron cargar los ingresos.

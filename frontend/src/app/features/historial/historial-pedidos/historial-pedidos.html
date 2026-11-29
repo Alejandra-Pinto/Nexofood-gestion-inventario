@@ -1,10 +1,10 @@
-<header class="encabezado no-print">
+<header class="encabezado pagina-cabecera no-print">
   <div>
     <h1>Historial de pedidos</h1>
-    <p class="subtitulo">Consulta los pedidos y ventas registrados filtrando por fecha, rango de fechas o producto.</p>
+    <p class="pagina-subtitulo">Consulta los pedidos y ventas registrados filtrando por fecha, rango de fechas o producto.</p>
   </div>
   @if (pedidos().length > 0) {
-    <div class="acciones-historial">
+    <div class="acciones-historial pagina-acciones">
       <button type="button" class="btn btn-secundario btn-sm" (click)="imprimir()" title="Imprimir historial">
         <svg class="icono-btn" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -39,15 +39,15 @@
   </div>
 </div>
 
-<div class="pagina">
+<div class="pagina pagina-cuerpo">
   <!-- ===== SCRUM-201 Barra de filtros ===== -->
   <section class="card barra no-print" aria-label="Filtros del historial">
     <div class="barra-fila">
       <div class="campo campo-modo">
         <span class="etiqueta">Filtrar por</span>
-        <div class="pestanas" role="group" aria-label="Tipo de filtro de fecha">
-          <button type="button" class="pestana" [class.activa]="modo() === 'fecha'" (click)="cambiarModo('fecha')">Fecha</button>
-          <button type="button" class="pestana" [class.activa]="modo() === 'rango'" (click)="cambiarModo('rango')">Rango de fechas</button>
+        <div class="pestanas segmentado" role="group" aria-label="Tipo de filtro de fecha">
+          <button type="button" class="pestana segmento" [class.activa]="modo() === 'fecha'" (click)="cambiarModo('fecha')">Fecha</button>
+          <button type="button" class="pestana segmento" [class.activa]="modo() === 'rango'" (click)="cambiarModo('rango')">Rango de fechas</button>
         </div>
       </div>
 
@@ -105,7 +105,11 @@
     @if (errorCarga()) {
       <div class="alerta alerta-error" role="alert">⚠ {{ errorCarga() }}</div>
     } @else if (!resultado()) {
-      <p class="muted centro">Cargando historial…</p>
+      <div aria-busy="true" aria-label="Cargando historial">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <div class="esq-fila esqueleto"></div>
+        }
+      </div>
     } @else {
       <div class="tabla-encabezado">
         <div>
@@ -136,8 +140,8 @@
           }
         </div>
       } @else {
-        <div class="tabla-wrap">
-          <table class="tabla">
+        <div class="tabla-wrap tabla-datos-wrap">
+          <table class="tabla tabla-datos">
             <thead>
               <tr>
                 <th>Pedido</th>
@@ -152,17 +156,17 @@
             <tbody>
               @for (p of pedidos(); track p.id_pedido) {
                 <tr>
-                  <td><a class="link" [routerLink]="['/pedidos', p.id_pedido]">#{{ p.id_pedido }}</a></td>
-                  <td>{{ p.fecha_hora | date: 'dd/MM/yyyy' }}</td>
-                  <td>{{ p.fecha_hora | date: 'h:mm a' }}</td>
-                  <td>{{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }}</td>
-                  <td class="productos">
+                  <td class="celda-titulo" data-label="Pedido"><a class="link" [routerLink]="['/pedidos', p.id_pedido]">#{{ p.id_pedido }}</a></td>
+                  <td data-label="Fecha">{{ p.fecha_hora | date: 'dd/MM/yyyy' }}</td>
+                  <td data-label="Hora">{{ p.fecha_hora | date: 'h:mm a' }}</td>
+                  <td data-label="Mesa">{{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }}</td>
+                  <td class="productos" data-label="Productos">
                     @for (x of p.productos; track x.id_item; let ultimo = $last) {
                       <span [class.resaltado]="esProductoFiltrado(x.id_item)">{{ x.cantidad }}x {{ x.nombre }}</span>@if (!ultimo) {<span>, </span>}
                     }
                   </td>
-                  <td><span class="badge" [class]="'badge badge-' + p.estado_pedido.toLowerCase()">{{ etiquetaEstado[p.estado_pedido] }}</span></td>
-                  <td class="num">{{ p.total_calculado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td data-label="Estado"><span class="badge" [class]="'badge badge-' + p.estado_pedido.toLowerCase()">{{ etiquetaEstado[p.estado_pedido] }}</span></td>
+                  <td class="num total-pedido" data-label="Total">{{ p.total_calculado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                 </tr>
               }
             </tbody>

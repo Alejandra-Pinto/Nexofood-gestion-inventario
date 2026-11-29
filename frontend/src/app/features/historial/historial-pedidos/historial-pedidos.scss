@@ -1,36 +1,8 @@
-/* Encabezado blanco de la pantalla (igual que Productos y Usuarios) */
-.encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 22px 32px;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-  h1 { font-size: 1.5rem; margin: 0; }
-}
-.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-.pagina { display: flex; flex-direction: column; gap: 20px; padding: 24px 32px; }
+/* Estructura de pantalla, controles y tabla: clases globales de styles.scss.
+   Se conservan .encabezado, .pagina, .tabla y .tabla-wrap porque el formato de impresión (HU-6.6) los usa. */
 .centro { text-align: center; }
-
-.acciones-historial {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.icono-btn {
-  width: 16px;
-  height: 16px;
-  vertical-align: middle;
-  margin-right: 4px;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-}
+.icono-btn { width: 16px; height: 16px; margin-right: 4px; vertical-align: middle; }
+.esq-fila { height: 54px; margin-bottom: 8px; border-radius: 10px; }
 
 /* ---------- SCRUM-201 Barra de filtros ---------- */
 .barra { padding: 18px 24px; }
@@ -41,56 +13,16 @@
 .acciones { display: flex; gap: 10px; margin-left: auto; }
 .error-txt { margin: 12px 0 0; }
 
-.pestanas { display: flex; gap: 8px; }
-.pestana {
-  padding: 10px 16px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  &.activa { background: var(--primario); border-color: var(--primario); color: #fff; }
-}
-
 /* ---------- Resultados ---------- */
-.tabla-card { padding: 20px 24px; min-width: 0; }
-.tabla-encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-  h2 { font-size: 1.05rem; }
-}
+.tabla-card { padding: 22px 24px; min-width: 0; }
+.tabla-encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; h2 { font-size: 1.1rem; } }
+.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
 .resumen { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--fondo);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.chip-total { background: var(--primario-suave); color: var(--primario); }
-
-.tabla-wrap { overflow-x: auto; }
-.tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  th {
-    padding: 10px 12px; text-align: left; font-size: 0.72rem; letter-spacing: 0.5px;
-    text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--borde);
-  }
-  td { padding: 12px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
-  .num { text-align: right; }
-  .productos { white-space: normal; min-width: 220px; }
-}
+.chip { padding: 6px 14px; border: 1px solid var(--borde); border-radius: 999px; background: var(--fondo); font-size: 0.8rem; font-weight: 600; }
+.chip-total { border-color: transparent; background: var(--primario-suave); color: var(--primario); }
+.tabla .productos { white-space: normal; min-width: 220px; }
+.total-pedido { font-weight: 700; }
 .resaltado { font-weight: 700; color: var(--primario); }
-
 .link { color: var(--primario); font-weight: 600; }
 
 /* Etiquetas de estado (mismos colores que la pantalla del pedido) */
@@ -101,22 +33,8 @@
 .badge-anulado { background: var(--error-suave); color: var(--error); }
 
 /* SCRUM-204 Estado sin resultados */
-.vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 40px 16px;
-  text-align: center;
-  p { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); }
-}
-.vacio-icono {
-  width: 52px; height: 52px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--fondo);
-  margin-bottom: 6px;
-  svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
-}
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 44px 16px; text-align: center; p { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); } }
+.vacio-icono { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 6px; border-radius: 50%; background: var(--primario-suave); svg { width: 24px; height: 24px; fill: none; stroke: var(--primario); stroke-width: 1.8; stroke-linecap: round; } }
 
 .solo-print { display: none; }
 
@@ -239,9 +157,17 @@
   }
 }
 
-@media (max-width: 640px) {
-  .encabezado, .pagina { padding: 16px; }
+@media (max-width: 720px) {
   .barra .campo, .acciones { width: 100%; }
   .acciones .btn { flex: 1; }
-  .acciones-historial { width: 100%; justify-content: flex-end; }
+  .barra .pestanas { display: flex; width: 100%; .segmento { flex: 1; } }
+  .tabla-encabezado .resumen { width: 100%; }
+
+  /* Pedido compacto: número y total arriba; fecha, mesa y estado en una línea; productos debajo */
+  .tabla-datos tr { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 14px; }
+  .tabla-datos td { width: auto; padding: 0; font-size: 0.8rem; color: var(--muted); }
+  .tabla-datos td[data-label]::before { display: none; }
+  .tabla-datos .celda-titulo { order: -2; flex: 1 1 calc(100% - 120px); font-size: 1.05rem; }
+  .tabla-datos td.total-pedido { order: -1; font-size: 1.05rem; color: var(--texto); }
+  .tabla-datos td.productos { display: block; order: 5; flex: 1 1 100%; min-width: 0; margin-top: 4px; text-align: left; color: var(--texto); }
 }

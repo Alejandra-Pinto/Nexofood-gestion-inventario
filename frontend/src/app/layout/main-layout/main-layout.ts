@@ -1,7 +1,8 @@
 /**
  * Diseño principal: menú lateral + contenido de cada pantalla.
  */
-import { Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, DestroyRef, HostListener, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ToastContainer } from '../../shared/components/toast-container/toast-container';
 import { PermisoUsuario, RolUsuario } from '../../core/models/usuario.model';
@@ -45,7 +46,31 @@ export class MainLayout {
 
   protected readonly menu = this.opciones.filter((op) => puedeVer(op, this.usuario()));
 
+  /** Menú lateral desplegable (solo se usa en pantallas pequeñas) */
+  protected readonly menuAbierto = signal(false);
+  private readonly documento = inject(DOCUMENT);
+
+  constructor() {
+    // Con el menú abierto se bloquea el scroll de la pantalla de fondo
+    effect(() => this.documento.body.classList.toggle('sin-scroll', this.menuAbierto()));
+    inject(DestroyRef).onDestroy(() => this.documento.body.classList.remove('sin-scroll'));
+  }
+
+  alternarMenu(): void {
+    this.menuAbierto.update((abierto) => !abierto);
+  }
+
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected alPulsarEscape(): void {
+    this.cerrarMenu();
+  }
+
   logout(): void {
+    this.cerrarMenu();
     this.authService.logout();
   }
 }

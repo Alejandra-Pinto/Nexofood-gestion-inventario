@@ -1,21 +1,21 @@
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Salidas de inventario</h1>
-    <p class="subtitulo">
+    <p class="pagina-subtitulo">
       Registra mermas (daño o caducidad) o consumo interno del negocio.
     </p>
   </div>
 </header>
 
-<div class="pagina">
+<div class="pagina-cuerpo">
   <form
-    class="card formulario"
+    class="card formulario-tarjeta"
     [formGroup]="form"
     (ngSubmit)="registrar()"
     novalidate
   >
     <h2>Registrar salida</h2>
-    <p class="descripcion">
+    <p class="formulario-descripcion">
       El stock se descuenta automáticamente y queda registrado en el kardex.
     </p>
 
@@ -48,11 +48,11 @@
 
     <!-- Motivo -->
     <span class="etiqueta">Motivo <span class="obligatorio">*</span></span>
-    <div class="motivos" role="radiogroup">
+    <div class="motivos segmentado" role="radiogroup" aria-label="Motivo de la salida">
       @for (m of motivos; track m) {
         <button
           type="button"
-          class="motivo"
+          class="motivo segmento"
           [class.seleccionado]="form.controls.motivo.value === m"
           (click)="form.controls.motivo.setValue(m)"
         >
@@ -62,7 +62,7 @@
     </div>
 
     <!-- Cantidad + Observaciones en grid si caben -->
-    <div class="fila">
+    <div class="campos-fila">
       <div class="campo">
         <label for="cantidad">Cantidad <span class="obligatorio">*</span></label>
         <input
@@ -112,7 +112,7 @@
     }
 
     <!-- Botones -->
-    <div class="acciones">
+    <div class="formulario-acciones">
       <button
         type="button"
         class="btn btn-secundario"
