@@ -53,8 +53,20 @@ export class UsersService {
     }
   }
 
+  /** Único lugar que lee el hash (password_hash tiene select:false en la entidad) */
   async findByCredencial(credencial: string): Promise<User | null> {
-    return this.userRepository.findOne({ where: { credencial } });
+    return this.userRepository.findOne({
+      where: { credencial },
+      select: {
+        id_usuario: true,
+        nombre_completo: true,
+        credencial: true,
+        password_hash: true,
+        rol: true,
+        estado_activo: true,
+        permisos: true,
+      },
+    });
   }
 
   /** HU-1.4 · Lista los usuarios (sin password_hash) con sus permisos efectivos */
@@ -119,4 +131,4 @@ export class UsersService {
 
 
 
-}
+}

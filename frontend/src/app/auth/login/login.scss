@@ -38,10 +38,8 @@
   justify-content: space-between;
 }
 
-.brand-header { gap: 12px; align-items: center; }
-.logo-box { width: 46px; height: 46px; background: rgba(255,255,255,.12); border-radius: 13px; display: flex; align-items: center; justify-content: center; }
-.brand-title { font-size: 19px; font-weight: 700; letter-spacing: .4px; }
-.brand-subtitle { font-size: 10px; font-weight: 600; color: var(--gold); letter-spacing: 1.6px; }
+.logo-card { display: inline-flex; background: #fff; border-radius: 16px; padding: 12px 18px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.logo-img { display: block; width: 170px; height: auto; }
 .hero-title { font-size: 25px; font-weight: 700; margin-top: 46px; line-height: 1.28; letter-spacing: -.4px; }
 .hero-text { font-size: 12.5px; color: rgba(255,255,255,.66); margin-top: 12px; line-height: 1.6; }
 .footer-text { font-size: 10.5px; color: rgba(255,255,255,.45); }
@@ -102,5 +100,5 @@
   .lform { padding: 30px 24px; }
   
   .mobile-header { text-align: center; margin-bottom: 40px; }
-  .logo-box-mobile { width: 60px; height: 60px; background: var(--gold); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto; }
-}
+  .logo-img-mobile { display: block; width: 190px; max-width: 70%; height: auto; margin: 0 auto 6px; }
+}
