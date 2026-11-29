@@ -1,48 +1,105 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
 /* =====================================================================
    Estilos globales · Chori Company (NexoFood)
+   Sistema de diseño: tokens -> base -> componentes -> movimiento
+   Las fuentes se cargan desde angular.json (autoalojadas, sin CDN).
    ===================================================================== */
 
-/* ---------- Paleta de colores (variables reutilizables) ---------- */
+/* ---------- Tokens ---------- */
 :root {
+  /* Marca */
   --primario: #6b1f22;          /* vinotinto de la marca */
   --primario-hover: #561819;
   --primario-suave: #f6eaea;
-  --dorado: #c9a227;            /* acento dorado ("COMPANY") */
-  --texto: #1f2430;
-  --muted: #6b7280;             /* textos secundarios */
-  --fondo: #eef1f5;             /* fondo gris claro de la app */
+  --dorado: #c9a227;            /* acento: indicadores y foco, nunca superficies grandes */
+  --brasa: #2a0f11;             /* vinotinto casi negro: superficies oscuras */
+  --marfil: #f5efe6;            /* texto sobre superficies oscuras */
+
+  /* Neutros */
+  --texto: #1b1416;
+  --muted: #6b7280;
+  --fondo: #eef1f5;             /* fondo de trabajo */
   --superficie: #ffffff;        /* tarjetas */
   --borde: #e5e7eb;
+  --borde-campo: #b8bec8;       /* contorno de campos: debe leerse sobre blanco */
+
+  /* Estados */
   --ok: #15803d;
   --ok-suave: #dcfce7;
   --error: #b91c1c;
   --error-suave: #fef2f2;
   --error-borde: #f5c2c2;
+  --aviso: #b45309;
+  --aviso-suave: #fef3c7;
+
+  /* Forma y profundidad */
   --radio: 14px;
+  --radio-sm: 10px;
+  --sombra-1: 0 1px 2px rgb(27 20 22 / 0.06), 0 1px 1px rgb(27 20 22 / 0.04);
+  --sombra-2: 0 10px 24px -10px rgb(42 15 17 / 0.28), 0 2px 6px rgb(42 15 17 / 0.08);
+  --anillo: 0 0 0 3px rgb(201 162 39 / 0.45);        /* foco en botones */
+  --anillo-campo: 0 0 0 3px rgb(107 31 34 / 0.16);   /* foco en campos */
+  --anillo-error: 0 0 0 3px rgb(185 28 28 / 0.16);
+
+  /* Tipografía */
+  --fuente-ui: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulos: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  /* Movimiento */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
   /* Variable configurable para impresora termica (48mm para rollo de 58mm; 72mm para rollo de 80mm) */
   --ancho-ticket: 72mm;
 }
 
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--fuente-ui);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;   /* cifras alineadas en tablas y totales */
   color: var(--texto);
   background: var(--fondo);
 }
 
-h1, h2 { margin: 0; color: var(--primario); }
+h1, h2 {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--primario);
+}
 .muted { color: var(--muted); }
+
+::selection { background: rgb(201 162 39 / 0.35); }
+
+/* Foco visible por defecto para cualquier elemento interactivo sin estilo propio */
+:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+
+/* Oculto a la vista, disponible para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ---------- Tarjeta blanca ---------- */
 .card {
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
+  box-shadow: var(--sombra-1);
 }
 
 /* ---------- Botones ---------- */
@@ -50,43 +107,116 @@ h1, h2 { margin: 0; color: var(--primario); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 18px;
-  border-radius: 10px;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radio-sm);
   border: 1px solid transparent;
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    color 0.18s var(--ease),
+    transform 0.12s var(--ease);
 }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn-primario { background: var(--primario); color: #fff; }
-.btn-primario:hover:not(:disabled) { background: var(--primario-hover); }
-.btn-secundario { background: var(--superficie); color: var(--texto); border-color: var(--borde); }
-.btn-secundario:hover { background: var(--fondo); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primario {
+  background: linear-gradient(180deg, #7b272b, var(--primario));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), var(--sombra-1);
+}
+.btn-primario:hover:not(:disabled) {
+  background: linear-gradient(180deg, #6b2024, var(--primario-hover));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), var(--sombra-2);
+}
+
+.btn-secundario {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--borde-campo);
+}
+.btn-secundario:hover:not(:disabled) { background: var(--fondo); border-color: var(--primario); }
+
+/* El foco va al final para ganar siempre sobre :hover */
+.btn:focus-visible:not(:disabled) { outline: none; box-shadow: var(--anillo); }
+
+/* Estado de carga: el texto se conserva y se antepone un indicador */
+.btn.cargando { pointer-events: none; }
+.btn.cargando::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
 
 /* ---------- Campos de formulario ---------- */
 .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .campo > label, .etiqueta { font-size: 0.85rem; font-weight: 600; color: var(--texto); }
 .obligatorio { color: var(--error); }                      /* asterisco rojo */
-.ayuda { font-size: 0.78rem; color: var(--muted); }        /* texto de ayuda */
+.ayuda { font-size: 0.8rem; color: var(--muted); }         /* texto de ayuda */
 
-input, select {
+input, select, textarea {
   font: inherit;
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio-sm);
   background: var(--superficie);
   color: var(--texto);
+  transition:
+    border-color 0.16s var(--ease),
+    box-shadow 0.16s var(--ease),
+    background-color 0.16s var(--ease);
 }
-input:focus, select:focus { outline: 2px solid var(--primario); outline-offset: -1px; }
+input::placeholder, textarea::placeholder { color: #9aa1ad; }
 
-/* Campo con error: borde rojo y fondo rosado, como en el prototipo de login */
-input.invalido, select.invalido { border-color: var(--error); background: var(--error-suave); }
-.error-txt { display: flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--error); }
+/* :where() deja estas reglas con especificidad minima: los componentes pueden sobrescribirlas */
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea):hover:not(:disabled) {
+  border-color: #8f96a3;
+}
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea):focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: var(--anillo-campo);
+}
+:where(input, select, textarea):disabled {
+  background: var(--fondo);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+:where(input[type='checkbox'], input[type='radio']) { accent-color: var(--primario); }
+
+select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* Campo con error: borde rojo y fondo rosado */
+input.invalido, select.invalido, textarea.invalido { border-color: var(--error); background-color: var(--error-suave); }
+input.invalido:focus, select.invalido:focus, textarea.invalido:focus { box-shadow: var(--anillo-error); }
+.error-txt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--error);
+  animation: aparecer 0.2s var(--ease) both;
+}
 
 /* ---------- Alertas ---------- */
-.alerta { padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; }
+.alerta { padding: 12px 14px; border-radius: var(--radio-sm); font-size: 0.9rem; line-height: 1.4; animation: aparecer 0.2s var(--ease) both; }
 .alerta-error { background: var(--error-suave); color: var(--error); border: 1px solid var(--error-borde); }
 .alerta-ok { background: var(--ok-suave); color: var(--ok); border: 1px solid #bbf7d0; }
 
@@ -104,6 +234,46 @@ input.invalido, select.invalido { border-color: var(--error); background: var(--
 }
 .badge-ok { background: var(--ok-suave); color: var(--ok); }
 .badge-bajo { background: var(--error-suave); color: var(--error); }
+.badge-aviso { background: var(--aviso-suave); color: var(--aviso); }
+
+/* ---------- Esqueleto de carga: reemplaza los textos "Cargando…" ---------- */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: #e6e9ef;
+  border-radius: var(--radio-sm);
+}
+.esqueleto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: brillo 1.3s ease-in-out infinite;
+}
+@keyframes brillo { to { transform: translateX(100%); } }
+
+/* ---------- Movimiento ---------- */
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes entrar-pantalla { from { opacity: 0; transform: translateY(4px); } }
+
+/* Una sola transicion de ruta: responde a la navegacion, no decora cada seccion */
+.contenido > :not(router-outlet) { animation: entrar-pantalla 0.24s var(--ease) both; }
+
+/* Menú móvil abierto: la pantalla de fondo no se desplaza */
+@media (max-width: 900px) {
+  body.sin-scroll { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* =====================================================================
    REGLAS GLOBALES DE IMPRESIÓN (HU-4.1 Comanda térmica y HU-6.6 Reportes)
@@ -203,4 +373,9 @@ input.invalido, select.invalido { border-color: var(--error); background: var(--
       }
     }
   }
+}
+
+/* Sin animaciones al imprimir (no altera las reglas de impresion de arriba) */
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

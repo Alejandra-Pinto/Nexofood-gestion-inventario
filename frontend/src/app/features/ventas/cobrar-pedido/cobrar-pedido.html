@@ -4,7 +4,7 @@
     <h1>Cobrar pedido</h1>
     <p class="subtitulo">Selecciona el pedido y registra su medio de pago.</p>
   </div>
-  <nav class="subnav">
+  <nav class="subnav" aria-label="Secciones de ventas">
     <a routerLink="/ventas/mesas" routerLinkActive="activa">Mis mesas</a>
     <a routerLink="/ventas/cobrar" routerLinkActive="activa">Cobrar pedido</a>
   </nav>
@@ -19,11 +19,18 @@
     </div>
 
     @if (cargando()) {
-      <p class="muted centro">Cargando pedidos…</p>
+      <div class="pedidos" aria-busy="true" aria-label="Cargando pedidos">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="pedido-esqueleto esqueleto"></div>
+        }
+      </div>
     } @else if (errorCarga()) {
       <div class="alerta alerta-error">⚠ No se pudieron cargar los pedidos. Revise que el backend esté corriendo.</div>
     } @else if (pedidos().length === 0) {
       <div class="vacio">
+        <span class="vacio-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" /></svg>
+        </span>
         <strong>No hay pedidos por cobrar</strong>
         <p>Los pedidos registrados aparecerán aquí hasta que se paguen.</p>
       </div>
@@ -32,13 +39,14 @@
         @for (p of pedidos(); track p.id_pedido) {
           <li>
             <button type="button" class="pedido" [class.activo]="seleccionado()?.id_pedido === p.id_pedido"
-              (click)="seleccionar(p)">
+              [attr.aria-pressed]="seleccionado()?.id_pedido === p.id_pedido" (click)="seleccionar(p)">
               <span class="pedido-id">#{{ p.id_pedido }}</span>
               <span class="pedido-info">
                 <strong>{{ p.total_calculado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
                 <small class="muted">
-                  {{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }} ·
-                  {{ p.fecha_hora | date: 'dd/MM/yyyy h:mm a' }} · {{ p.detalles.length }} producto(s)
+                  <span class="nw">{{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }}</span> ·
+                  <span class="nw">{{ p.fecha_hora | date: 'dd/MM/yyyy h:mm a' }}</span> ·
+                  <span class="nw">{{ p.detalles.length }} producto(s)</span>
                 </small>
               </span>
               <span class="badge estado">{{ etiquetaEstado[p.estado_pedido] }}</span>
@@ -51,29 +59,41 @@
 
   <!-- ===================== PAGO ===================== -->
   <section class="card pago">
+    <!-- Recibo del último pago: el cambio a devolver es lo primero que debe verse -->
     @if (resultado(); as r) {
-      <div class="alerta alerta-ok">
-        ✓ Pedido <strong>#{{ r.pedido.id_pedido }}</strong> pagado con
-        <strong>{{ r.movimiento.medio_pago | titlecase }}</strong> por
-        {{ r.movimiento.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}.
+      <div class="recibo" role="status">
+        <span class="recibo-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </span>
+        <div class="recibo-texto">
+          <strong>Pago registrado</strong>
+          <span>
+            Pedido #{{ r.pedido.id_pedido }} · {{ r.movimiento.medio_pago | titlecase }} ·
+            {{ r.movimiento.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+          </span>
+        </div>
         @if (r.cambio > 0) {
-          <br />Cambio a devolver: <strong>{{ r.cambio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+          <div class="recibo-cambio">
+            <small>Cambio a devolver</small>
+            <strong>{{ r.cambio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+          </div>
         }
       </div>
     }
 
     @if (!seleccionado()) {
       <div class="vacio">
+        <span class="vacio-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>
+        </span>
         <strong>Selecciona un pedido</strong>
         <p>Elige un pedido de la lista para registrar su pago.</p>
       </div>
     } @else {
       @let p = seleccionado()!;
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
-        <h2 style="margin: 0;">Pedido #{{ p.id_pedido }} · {{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }}</h2>
-        <a [routerLink]="['/pedidos', p.id_pedido]" class="btn btn-secundario btn-sm" style="text-decoration: none; font-size: 13px;">
-          Ver / Modificar / Anular pedido ↗
-        </a>
+      <div class="pago-cab">
+        <h2>Pedido #{{ p.id_pedido }} · {{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }}</h2>
+        <a [routerLink]="['/pedidos', p.id_pedido]" class="btn btn-secundario btn-sm">Ver / Modificar / Anular pedido ↗</a>
       </div>
 
       <!-- Resumen del pedido -->
@@ -91,18 +111,20 @@
       </div>
 
       <!-- Medio de pago -->
-      <span class="etiqueta">Medio de pago <span class="obligatorio">*</span></span>
-      <div class="medios" role="radiogroup" aria-label="Medio de pago">
-        @for (m of medios; track m.valor) {
-          <button type="button" class="medio" role="radio" [attr.aria-checked]="medio() === m.valor"
-            [class.seleccionado]="medio() === m.valor" (click)="elegirMedio(m.valor)">
-            {{ m.texto }}
-          </button>
+      <div>
+        <span class="etiqueta">Medio de pago <span class="obligatorio">*</span></span>
+        <div class="medios" role="radiogroup" aria-label="Medio de pago">
+          @for (m of medios; track m.valor) {
+            <button type="button" class="medio" role="radio" [attr.aria-checked]="medio() === m.valor"
+              [class.seleccionado]="medio() === m.valor" (click)="elegirMedio(m.valor)">
+              {{ m.texto }}
+            </button>
+          }
+        </div>
+        @if (intento() && !medio()) {
+          <small class="error-txt">⚠ Seleccione el medio de pago.</small>
         }
       </div>
-      @if (intento() && !medio()) {
-        <small class="error-txt">⚠ Seleccione el medio de pago.</small>
-      }
 
       <!-- Solo en efectivo: valor recibido y cambio -->
       @if (esEfectivo()) {
@@ -111,7 +133,7 @@
             <label for="recibido">Valor recibido <span class="obligatorio">*</span></label>
             <div class="moneda">
               <span>$</span>
-              <input id="recibido" type="number" min="1" step="1" placeholder="0"
+              <input id="recibido" type="number" inputmode="numeric" min="1" step="1" placeholder="0"
                 [class.invalido]="intento() && errorEfectivo()"
                 [value]="recibido()" (input)="recibido.set($any($event.target).value)" />
             </div>
@@ -138,7 +160,7 @@
 
       <div class="acciones">
         <button type="button" class="btn btn-secundario" (click)="seleccionado.set(null)">Cancelar</button>
-        <button type="button" class="btn btn-primario" [disabled]="enviando() || !puedeCobrar()" (click)="registrar()">
+        <button type="button" class="btn btn-primario" [class.cargando]="enviando()" [disabled]="enviando() || !puedeCobrar()" (click)="registrar()">
           {{ enviando() ? 'Registrando…' : 'Registrar pago' }}
         </button>
       </div>

@@ -33,4 +33,46 @@ describe('MainLayout', () => {
     expect(html.querySelector('.marca')?.textContent).toContain('Chori Company');
     expect(html.textContent).toContain('Productos');
   });
+
+  it('menú móvil: el botón hamburguesa abre y cierra el panel y actualiza aria-expanded', async () => {
+    const fixture = TestBed.createComponent(MainLayout);
+    await fixture.whenStable();
+    const html = fixture.nativeElement as HTMLElement;
+    const boton = html.querySelector('.btn-menu') as HTMLButtonElement;
+    const panel = html.querySelector('.sidebar') as HTMLElement;
+
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.classList.contains('abierto')).toBe(false);
+
+    boton.click();
+    await fixture.whenStable();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.classList.contains('abierto')).toBe(true);
+    expect(document.body.classList.contains('sin-scroll')).toBe(true);
+
+    boton.click();
+    await fixture.whenStable();
+    expect(panel.classList.contains('abierto')).toBe(false);
+    expect(document.body.classList.contains('sin-scroll')).toBe(false);
+  });
+
+  it('menú móvil: se cierra con Escape y al tocar el fondo oscuro', async () => {
+    const fixture = TestBed.createComponent(MainLayout);
+    await fixture.whenStable();
+    const html = fixture.nativeElement as HTMLElement;
+    const boton = html.querySelector('.btn-menu') as HTMLButtonElement;
+    const panel = html.querySelector('.sidebar') as HTMLElement;
+
+    boton.click();
+    await fixture.whenStable();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(panel.classList.contains('abierto')).toBe(false);
+
+    boton.click();
+    await fixture.whenStable();
+    (html.querySelector('.velo') as HTMLElement).click();
+    await fixture.whenStable();
+    expect(panel.classList.contains('abierto')).toBe(false);
+  });
 });

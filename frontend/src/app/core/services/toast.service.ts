@@ -15,6 +15,8 @@ export interface Toast {
   id: number;
   tipo: TipoToast;
   mensaje: string;
+  /** Duración en ms (0 = no se descarta solo). La usa la barra de tiempo del aviso. */
+  duracionMs: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -40,7 +42,7 @@ export class ToastService {
   /** duracionMs = 0 -> no se descarta solo */
   mostrar(tipo: TipoToast, mensaje: string, duracionMs: number): number {
     const id = this.siguienteId++;
-    this.toasts.update((lista) => [...lista, { id, tipo, mensaje }]);
+    this.toasts.update((lista) => [...lista, { id, tipo, mensaje, duracionMs }]);
     if (duracionMs > 0) {
       setTimeout(() => this.descartar(id), duracionMs);
     }

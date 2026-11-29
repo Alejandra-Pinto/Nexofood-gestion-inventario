@@ -1,36 +1,31 @@
 /* Estructura: menú lateral fijo a la izquierda + contenido a la derecha */
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 248px 1fr;
   min-height: 100dvh;
 }
 
 /* ---------- Menú lateral ---------- */
+/* Sticky: el usuario y el cierre de sesión quedan siempre a la vista, aunque la pantalla sea larga */
 .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 20px 14px;
-  background: var(--superficie);
-  border-right: 1px solid var(--borde);
+  gap: 28px;
+  padding: 22px 14px 16px;
+  color: var(--marfil);
+  background:
+    radial-gradient(140% 50% at 0% 100%, rgb(201 162 39 / 0.14), transparent 60%),
+    linear-gradient(180deg, #4a1519 0%, var(--brasa) 100%);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 }
 
-.marca-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 6px;
-}
-
-/* Logo de la choripanería  */
-.logo {
-  height: 44px;
-  width: auto;
-  border-radius: 10px;
-  object-fit: contain;
-}
-
-.marca { font-size: 1.05rem; color: var(--primario); line-height: 1.2; }
+.marca-box { display: flex; justify-content: center; padding: 4px 6px 0; }
+.logo { display: block; width: 150px; height: auto; }
 
 .menu { display: flex; flex-direction: column; gap: 4px; }
 
@@ -39,11 +34,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 11px 14px;
   border-radius: 10px;
-  color: var(--muted);
+  color: rgb(245 239 230 / 0.72);
   text-decoration: none;
   font-weight: 500;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
 
   svg {
     width: 18px;
@@ -53,29 +49,37 @@
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: color 0.18s var(--ease);
   }
 
-  &:hover:not(.deshabilitado) { background: var(--fondo); color: var(--texto); }
+  &:hover:not(.deshabilitado) { background: rgb(255 255 255 / 0.07); color: var(--marfil); }
+  &:focus-visible { outline: 2px solid var(--dorado); outline-offset: -2px; }
 
-  /* Opción activa: fondo gris y barrita vinotinto a la derecha */
+  /* Opción activa: fondo tenue, icono dorado y marca dorada al borde del menú */
   &.activo {
-    background: var(--fondo);
-    color: var(--primario);
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
     font-weight: 600;
 
-    &::after {
+    svg { color: var(--dorado); }
+
+    &::before {
       content: '';
       position: absolute;
-      right: 8px;
-      width: 3px;
-      height: 18px;
-      border-radius: 2px;
-      background: var(--primario);
+      left: -14px;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--dorado);
+      animation: marca-activa 0.28s var(--ease) both;
     }
   }
 
-  &.deshabilitado { opacity: 0.55; cursor: not-allowed; }
+  &.deshabilitado { opacity: 0.4; cursor: not-allowed; }
 }
+
+@keyframes marca-activa { from { transform: scaleY(0.3); opacity: 0; } }
 
 /* Usuario abajo del menú */
 .usuario {
@@ -84,50 +88,147 @@
   align-items: center;
   gap: 10px;
   padding: 14px 6px 0;
-  border-top: 1px solid var(--borde);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
 
-  strong { display: block; font-size: 0.88rem; }
-  small { color: var(--muted); font-size: 0.75rem; }
+  > div { min-width: 0; }
+  strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; color: var(--marfil); }
+  small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: rgb(245 239 230 / 0.6); }
 }
 
-/* Botón de cerrar sesión (HU-1.1): antes no tenía estilos y el ícono no se veía */
+/* Botón de cerrar sesión (HU-1.1) */
 .btn-logout {
   margin-left: auto;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--borde);
+  border: 1px solid rgb(255 255 255 / 0.18);
   border-radius: 8px;
-  background: #fff;
-  color: var(--muted);
+  background: transparent;
+  color: rgb(245 239 230 / 0.8);
   cursor: pointer;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
 
   svg { width: 18px; height: 18px; }
 
-  &:hover { background: var(--fondo); color: var(--primario); border-color: var(--primario); }
+  &:hover { background: rgb(255 255 255 / 0.08); color: #fff; border-color: var(--dorado); }
+  &:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
 }
 
 .avatar {
-  width: 34px;
-  height: 34px;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, var(--dorado), var(--primario));
+  box-shadow: 0 0 0 2px rgb(245 239 230 / 0.18);
   color: #fff;
   font-weight: 700;
 }
 
 .contenido { min-width: 0; }
 
-/* ---------- Pantallas pequeñas: el menú pasa arriba ---------- */
+/* ---------- Barra superior y fondo: ocultos en escritorio ---------- */
+.topbar, .velo { display: none; }
+
+/* ---------- Pantallas pequeñas: el menú se vuelve un panel deslizante ---------- */
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { flex-direction: row; align-items: center; overflow-x: auto; padding: 10px 14px; gap: 12px; }
-  .menu { flex-direction: row; }
-  .menu-item { white-space: nowrap; &.activo::after { display: none; } }
-  .usuario { display: none; }
+  .layout { display: block; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 8px;
+    background: linear-gradient(90deg, #4a1519, var(--brasa));
+  }
+  .topbar-logo { height: 36px; width: auto; }
+
+  /* Botón hamburguesa: 44px es el mínimo recomendado para tocar con el dedo */
+  .btn-menu {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--marfil);
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease);
+
+    &:active { background: rgb(255 255 255 / 0.1); }
+    &:focus-visible { outline: 2px solid var(--dorado); outline-offset: 0; }
+  }
+  .barras {
+    position: relative;
+    display: block;
+    width: 22px;
+    height: 16px;
+
+    i {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.28s var(--ease), opacity 0.18s var(--ease), top 0.28s var(--ease);
+    }
+    i:nth-child(1) { top: 0; }
+    i:nth-child(2) { top: 7px; }
+    i:nth-child(3) { top: 14px; }
+  }
+  /* Las tres barras se convierten en una X al abrir */
+  .menu-abierto .barras {
+    i:nth-child(1) { top: 7px; transform: rotate(45deg); }
+    i:nth-child(2) { opacity: 0; }
+    i:nth-child(3) { top: 7px; transform: rotate(-45deg); }
+  }
+
+  .velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(27 12 14 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease);
+  }
+  .menu-abierto .velo { opacity: 1; pointer-events: auto; }
+
+  /* El panel sale desde la izquierda. visibility evita que sus enlaces reciban el foco mientras está cerrado */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform 0.3s var(--ease), visibility 0s 0.3s;
+  }
+  .sidebar.abierto {
+    transform: none;
+    visibility: visible;
+    box-shadow: 24px 0 48px -12px rgb(0 0 0 / 0.5);
+    transition: transform 0.3s var(--ease), visibility 0s;
+  }
+
+  .menu-item { padding: 13px 14px; }
+}
+
+@media print {
+  .topbar, .velo { display: none !important; }
 }

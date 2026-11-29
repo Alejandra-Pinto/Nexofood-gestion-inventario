@@ -23,6 +23,10 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
+  /** Accesos cortos a los controles (la plantilla los usa para mostrar validaciones) */
+  get credencial() { return this.loginForm.get('credencial'); }
+  get password() { return this.loginForm.get('password'); }
+
   showPassword = false;
   isLoading = false;
   errorMessage = '';

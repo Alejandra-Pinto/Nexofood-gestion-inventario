@@ -1,124 +1,134 @@
-/* Pantalla del mesero (prototipo "Mis mesas"). Responsiva:
-   2 columnas en celular, más columnas en tablet y escritorio. */
-.movil {
-  min-height: 100vh;
-  background: var(--fondo);
-}
+/* Pantalla del mesero. Responsiva: 2 columnas en celular, más en tablet y escritorio. */
 
-/* Barra negra superior con subtítulo dorado */
-.barra {
+/* Encabezado de pantalla (mismo patrón que el resto de módulos) */
+.encabezado {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 18px 32px;
-  background: #1c1c1e;
-  color: #fff;
-  h1 { color: #fff; font-size: 1.2rem; margin: 0; }
-  p { margin: 2px 0 0; font-size: 0.78rem; color: var(--dorado); }
+  gap: 16px;
+  padding: 22px 32px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+  h1 { font-size: 1.5rem; }
 }
-.accesos {
-  display: flex;
-  gap: 6px;
-  a {
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-decoration: none;
-    &:hover { background: rgba(255, 255, 255, 0.1); }
-  }
-}
+.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+.accesos { display: flex; gap: 8px; a { padding: 9px 16px; font-size: 0.9rem; } }
 
 .cuerpo { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
-.centro { text-align: center; padding: 24px 0; }
 
-/* Cuadrícula de mesas: 2 columnas como en el prototipo */
+/* ---------- Cuadrícula de mesas ---------- */
 .mesas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 14px;
 }
+
 .mesa {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 14px 16px;
-  min-height: 92px;
+  gap: 2px;
+  min-height: 150px;
+  padding: 16px 16px 14px;
   border: 1px solid var(--borde);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--superficie);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
-  strong { font-size: 1rem; }
-  small { font-size: 0.75rem; }
-  &:hover { border-color: var(--primario); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+  box-shadow: var(--sombra-1);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
+
+  &:hover { transform: translateY(-3px); box-shadow: var(--sombra-2); border-color: var(--borde-campo); }
+  &:active { transform: scale(0.98); box-shadow: var(--sombra-1); }
+  &:focus-visible { outline: none; box-shadow: var(--anillo); }
 }
 
-/* Punto de color y etiqueta según el estado */
-.punto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
+.mesa-etq { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.mesa-num {
+  font-family: var(--fuente-titulos);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--texto);
 }
-.mesa .punto { position: absolute; top: 16px; right: 16px; }
+.mesa-pedido { margin-top: 6px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+
+.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .badge-mesa {
-  padding: 2px 10px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
   border: 1px solid;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
 }
 
+/* Estado: color del número, de la etiqueta y del fondo de la tarjeta */
 .estado-libre {
-  .punto { background: #0f766e; }
-  .badge-mesa { color: #0f766e; border-color: #99d5cf; background: #effaf8; }
+  .punto { background: var(--ok); }
+  .badge-mesa { color: var(--ok); border-color: #b7e4c7; background: #f0fdf4; }
 }
 .estado-pendiente {
+  background: #fdf9ea;
+  border-color: #ecd98f;
+  .mesa-num { color: #8a6d12; }
   .punto { background: var(--dorado); }
-  .badge-mesa { color: #8a6d12; border-color: #ecd98f; background: #fdf8e6; }
+  .badge-mesa { color: #8a6d12; border-color: #ecd98f; background: #fff; }
 }
 .estado-ocupada {
+  background: var(--primario-suave);
+  border-color: #e3b9ba;
+  .mesa-num { color: var(--primario); }
   .punto { background: var(--primario); }
-  .badge-mesa { color: var(--primario); border-color: #e3b9ba; background: var(--primario-suave); }
+  .badge-mesa { color: var(--primario); border-color: #e3b9ba; background: #fff; }
 }
 
+/* ---------- Carga ---------- */
+.mesa-esqueleto { min-height: 150px; border-radius: 16px; }
+
+/* ---------- Pie ---------- */
+.pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
 .leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 8px 18px;
   list-style: none;
   padding: 0;
-  margin: 18px 0 0;
-  font-size: 0.78rem;
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--muted);
-  li { display: flex; align-items: center; gap: 6px; }
-  .libre { background: #0f766e; }
+  li { display: flex; align-items: center; gap: 7px; }
+  b { color: var(--texto); font-weight: 700; }
+  .libre { background: var(--ok); }
   .pendiente { background: var(--dorado); }
   .ocupada { background: var(--primario); }
 }
-
 .link {
+  padding: 6px 2px;
+  border: 0;
   background: none;
-  border: none;
-  padding: 0;
   color: var(--primario);
   font: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
+  &:hover { text-decoration: underline; }
 }
-.actualizar { margin-top: 10px; font-size: 0.85rem; }
-.btn-sm { padding: 6px 12px; font-size: 0.85rem; margin-left: 8px; }
 
-@media (max-width: 600px) {
-  .barra { padding: 14px 16px; }
+.error-carga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.btn-sm { padding: 7px 14px; font-size: 0.85rem; }
+
+@media (max-width: 640px) {
+  .encabezado { padding: 16px; }
+  .accesos { flex-shrink: 0; a { padding: 8px 12px; font-size: 0.85rem; } }
   .cuerpo { padding: 16px; }
   .mesas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mesa { min-height: 140px; padding: 14px; }
+  .mesa-num { font-size: 2.3rem; }
 }
