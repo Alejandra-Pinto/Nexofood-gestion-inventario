@@ -46,6 +46,7 @@
 /* ---------- SCRUM-250 Listado ---------- */
 .tabla-card { padding: 22px 24px; min-width: 0; }
 .tabla-encabezado { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; h2 { font-size: 1.1rem; } }
+.tabla-datos .concepto { min-width: 200px; }
 .link { color: var(--primario); font-weight: 600; }
 .monto { font-weight: 700; color: var(--ok); }
 .monto-egreso { color: var(--error); }

@@ -372,7 +372,7 @@ input.invalido:focus, select.invalido:focus, textarea.invalido:focus { box-shado
 .tabla-datos tbody tr:last-child td { border-bottom: 0; }
 .tabla-datos tbody tr:hover td { background: #fbf7f1; }
 .tabla-datos .num { text-align: right; }
-.tabla-datos .celda-titulo { white-space: normal; min-width: 200px; font-weight: 600; }
+.tabla-datos .celda-titulo { white-space: normal; font-weight: 600; }
 @media (max-width: 720px) {
   .tabla-datos-wrap { max-height: none; overflow: visible; border: 0; border-radius: 0; }
   .tabla-datos, .tabla-datos tbody { display: block; width: 100%; }
@@ -526,4 +526,7 @@ input.invalido:focus, select.invalido:focus, textarea.invalido:focus { box-shado
 /* Sin animaciones al imprimir (no altera las reglas de impresion de arriba) */
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* La tabla de datos limita su altura en pantalla; al imprimir debe salir completa */
+  .tabla-datos-wrap { max-height: none !important; overflow: visible !important; border: 0 !important; }
+  .tabla-datos th { position: static !important; }
 }

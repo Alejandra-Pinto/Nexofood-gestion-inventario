@@ -79,6 +79,11 @@ export class PermisosUsuarios {
   protected seleccionar(u: Usuario): void {
     this.seleccionado.set(u);
     this.borrador.set({ rol: u.rol, estado_activo: u.estado_activo, permisos: [...u.permisos] });
+    // El panel se muestra debajo de la tabla: se lleva la vista hasta él para que el clic tenga respuesta visible
+    setTimeout(() => {
+      const reducir = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      document.getElementById('panel-permisos')?.scrollIntoView?.({ behavior: reducir ? 'auto' : 'smooth', block: 'start' });
+    });
   }
 
   protected cancelar(): void {
