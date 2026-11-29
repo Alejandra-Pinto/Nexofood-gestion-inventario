@@ -170,40 +170,6 @@ h2 { font-size: 1.15rem; }
   strong { font-family: var(--fuente-titulos); font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; color: var(--primario); }
 }
 
-/* Medios de pago: fichas grandes, fáciles de tocar */
-.medios { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-top: 6px; }
-.medio {
-  position: relative;
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 1px solid var(--borde-campo);
-  border-radius: 12px;
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
-  &:hover:not(.seleccionado) { border-color: var(--primario); }
-  &:active { transform: scale(0.98); }
-  &:focus-visible { outline: none; box-shadow: var(--anillo); }
-  &.seleccionado {
-    background: linear-gradient(160deg, #4a1519, var(--brasa));
-    border-color: var(--dorado);
-    color: var(--marfil);
-    box-shadow: 0 0 0 1px var(--dorado), var(--sombra-2);
-    &::after {
-      content: '';
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 16px;
-      height: 16px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a227' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-  }
-}
-
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .fila .campo { margin-bottom: 0; }
 .moneda {

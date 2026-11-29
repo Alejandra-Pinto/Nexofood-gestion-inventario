@@ -1,15 +1,15 @@
 <!-- ===== Encabezado de la pantalla (título + subtítulo + acción) ===== -->
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Productos</h1>
-    <p class="subtitulo">Registro y consulta de productos e insumos del inventario.</p>
+    <p class="pagina-subtitulo">Registro y consulta de productos e insumos del inventario.</p>
   </div>
   @if (esAdmin() && !mostrarForm()) {
     <button class="btn btn-primario" (click)="mostrarForm.set(true)">+ Nuevo producto</button>
   }
 </header>
 
-<div class="pagina">
+<div class="pagina-cuerpo">
   <!-- Formulario de registro (exclusivo para Administrador) -->
   @if (esAdmin() && mostrarForm()) {
     <app-item-form (creado)="agregar($event)" (cancelado)="mostrarForm.set(false)" />
@@ -34,21 +34,28 @@
       <!-- Filtros: botones de tipo (como las pestañas de Reportes) y búsqueda -->
       @if (items().length > 0) {
         <div class="filtros">
-          <div class="pestanas">
+          <div class="pestanas segmentado" role="group" aria-label="Filtrar por tipo">
             @for (f of filtros; track f.valor) {
-              <button type="button" class="pestana" [class.activa]="filtroTipo() === f.valor" (click)="filtroTipo.set(f.valor)">
+              <button type="button" class="pestana segmento" [class.activa]="filtroTipo() === f.valor" (click)="filtroTipo.set(f.valor)">
                 {{ f.texto }}
               </button>
             }
           </div>
-          <input class="buscar" type="search" placeholder="Buscar por nombre…"
-            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+          <label class="buscador">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input class="buscar" type="search" placeholder="Buscar por nombre…" aria-label="Buscar por nombre"
+              [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+          </label>
         </div>
       }
     </div>
 
     @if (cargando()) {
-      <p class="muted centro">Cargando…</p>
+      <div aria-busy="true" aria-label="Cargando productos">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <div class="esq-fila esqueleto"></div>
+        }
+      </div>
 
     } @else if (error()) {
       <div class="alerta alerta-error">⚠ No se pudo cargar la información. Revise que el backend esté corriendo.</div>
@@ -127,7 +134,7 @@
                   }
                 </td>
                 <td data-label="Detalle">
-                  <button type="button" class="link" (click)="detalleId.set(i.id_item)">Ver detalles</button>
+                  <button type="button" class="btn btn-secundario btn-sm" (click)="detalleId.set(i.id_item)">Ver detalles</button>
                 </td>
               </tr>
             } @empty {

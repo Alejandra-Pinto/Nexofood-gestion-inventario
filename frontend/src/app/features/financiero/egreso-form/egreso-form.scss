@@ -1,84 +1,31 @@
-/* Mismo diseño que "Registrar ingreso": usa las clases globales de styles.scss */
-.encabezado {
-  padding: 22px 32px;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-  h1 { font-size: 1.5rem; }
-}
-.subtitulo { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-
-.pagina {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 20px;
-  align-items: start;
-  padding: 24px 32px;
-}
-.formulario, .lista { padding: 22px 24px; }
-h2 { font-size: 1.1rem; }
-
-.titulo-form { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+/* Formulario de egreso + lista de egresos del mes. Estructura y controles: clases globales de styles.scss */
+.titulo-form { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; h2 { font-size: 1.15rem; } }
 .chip-egreso {
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: 1px solid var(--error-borde);
   background: var(--error-suave);
   color: var(--error);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.moneda {
-  position: relative;
-  span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-  input { padding-left: 28px; }
-}
-textarea {
-  font: inherit;
-  width: 100%;
-  padding: 11px 14px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  resize: vertical;
-  box-sizing: border-box;
-  &.invalido { border-color: var(--error); background: var(--error-suave); }
-}
-
-.medios { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
-.medio {
-  padding: 8px 16px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  background: var(--superficie);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-  &.seleccionado { background: #1c1c1e; border-color: #1c1c1e; color: #fff; }
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 .campo-obs { margin-top: 16px; }
+textarea { min-height: 88px; resize: vertical; }
 
-.acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-
-.lista-encabezado { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.total { color: var(--error); font-size: 1.1rem; }
+/* Lista de egresos del mes */
+.lista { padding: 22px 24px; h2 { font-size: 1.1rem; } }
+.lista-encabezado { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.total { font-family: var(--fuente-titulos); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.01em; color: var(--error); }
 .egresos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .egresos li {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--borde);
-  &:last-child { border-bottom: none; }
+  &:last-child { border-bottom: 0; padding-bottom: 0; }
+  &::before { content: ''; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--error-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b91c1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / 16px no-repeat; }
 }
-.egreso-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.egreso-info small { font-size: 0.75rem; }
+.egreso-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; small { font-size: 0.75rem; } }
 .monto { font-weight: 700; color: var(--error); white-space: nowrap; }
-.vacio { text-align: center; padding: 20px 8px; color: var(--muted); p { margin: 4px 0 0; font-size: 0.85rem; } }
-
-@media (max-width: 900px) {
-  .pagina { grid-template-columns: 1fr; padding: 16px; }
-  .encabezado { padding: 18px 16px; }
-  .fila { grid-template-columns: 1fr; gap: 0; }
-}
+.vacio { padding: 28px 8px; text-align: center; color: var(--muted); p { margin: 4px 0 0; font-size: 0.85rem; } }

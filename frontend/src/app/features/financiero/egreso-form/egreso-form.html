@@ -1,14 +1,14 @@
 <app-financiero-tabs />
 
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Registrar egreso</h1>
-    <p class="subtitulo">Registra los gastos operativos del negocio para mantener actualizado el flujo de caja.</p>
+    <p class="pagina-subtitulo">Registra los gastos operativos del negocio para mantener actualizado el flujo de caja.</p>
   </div>
 </header>
 
-<div class="pagina">
-  <section class="card formulario">
+<div class="pagina-doble">
+  <section class="card formulario-tarjeta">
     <div class="titulo-form">
       <h2>Nuevo egreso</h2>
       <span class="chip-egreso">Egreso</span>
@@ -24,10 +24,10 @@
         }
       </div>
 
-      <div class="fila">
+      <div class="campos-fila">
         <div class="campo">
           <label for="monto">Monto <span class="obligatorio">*</span></label>
-          <div class="moneda">
+          <div class="campo-moneda">
             <span>$</span>
             <input id="monto" type="number" min="1" step="1" placeholder="0"
               formControlName="monto" [class.invalido]="campoInvalido('monto')" />
@@ -48,9 +48,9 @@
       </div>
 
       <span class="etiqueta">Medio de pago <span class="obligatorio">*</span></span>
-      <div class="medios" role="radiogroup" aria-label="Medio de pago">
+      <div class="medios fichas" role="radiogroup" aria-label="Medio de pago">
         @for (m of medios; track m.valor) {
-          <button type="button" class="medio" role="radio"
+          <button type="button" class="medio ficha" role="radio"
             [attr.aria-checked]="form.controls.medio_pago.value === m.valor"
             [class.seleccionado]="form.controls.medio_pago.value === m.valor"
             (click)="seleccionarMedio(m.valor)">
@@ -68,7 +68,7 @@
         }
       </div>
 
-      <div class="acciones">
+      <div class="formulario-acciones">
         <button type="button" class="btn btn-secundario" [disabled]="isSaving()" (click)="limpiar()">Cancelar</button>
         <button type="submit" class="btn btn-primario" [disabled]="isSaving()">
           {{ isSaving() ? 'Guardando...' : 'Registrar egreso' }}

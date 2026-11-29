@@ -1,33 +1,25 @@
-/* Tarjeta "Ver detalles" (Prototipo 12 · Productos e inventario) */
-.detalle-card { padding: 20px 24px; }
+/* Tarjeta "Ver detalles" */
+.detalle-card { padding: 22px 24px; animation: aparecer-tarjeta 0.3s var(--ease) both; }
+.detalle-encabezado { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; h2 { font-size: 1.1rem; } }
+.detalle-nombre { margin: 0 0 16px; font-family: var(--fuente-titulos); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--primario); }
+.esq-detalle { height: 120px; border-radius: 12px; }
 
-.detalle-encabezado {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-
-  h2 { font-size: 1.05rem; }
-}
-
-.detalle-nombre { margin: 0 0 14px; font-size: 1.2rem; color: var(--primario); }
-
+/* Cada dato es una celda: etiqueta pequeña arriba, valor abajo */
 .detalle-datos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 14px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
   margin: 0;
 
-  dt {
-    font-size: 0.72rem;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  dd { margin: 4px 0 0; font-size: 0.95rem; }
+  > div { padding: 12px 14px; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); }
+  dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 5px 0 0; font-size: 1.02rem; font-weight: 600; }
 }
 
-/* Bloque exclusivo del Administrador */
-.detalle-costo dd { font-weight: 700; }
+/* Bloque exclusivo del Administrador (HU-2.2): se distingue con el tono dorado de la marca */
+.detalle-datos > .detalle-costo { background: #fbf3dc; border-color: #f0dca0; dt { color: #8a5a00; } dd { font-weight: 700; color: #8a5a00; } }
+
+@media (max-width: 640px) {
+  .detalle-card { padding: 18px; }
+  .detalle-datos { grid-template-columns: 1fr 1fr; }
+}

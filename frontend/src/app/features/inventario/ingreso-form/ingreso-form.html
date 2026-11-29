@@ -1,20 +1,20 @@
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Registrar ingreso de inventario</h1>
-    <p class="subtitulo">Registra un nuevo ingreso de productos al inventario.</p>
+    <p class="pagina-subtitulo">Registra un nuevo ingreso de productos al inventario.</p>
   </div>
-  <a class="enlace" routerLink="/inventario/salidas">Registrar una salida →</a>
+  <a class="btn btn-secundario" routerLink="/inventario/salidas">Registrar una salida →</a>
 </header>
 
-<div class="pagina">
+<div class="pagina-cuerpo">
   <form
-    class="card formulario"
+    class="card formulario-tarjeta"
     [formGroup]="form"
     (ngSubmit)="registrar()"
     novalidate
   >
     <h2>Datos del ingreso</h2>
-    <p class="descripcion">
+    <p class="formulario-descripcion">
       El movimiento queda registrado en el historial de inventario y suma al
       stock actual.
     </p>
@@ -22,12 +22,14 @@
     <!-- Tipo de ingreso -->
     <fieldset class="tipos">
       <legend class="etiqueta">Tipo de ingreso</legend>
-      @for (t of tipos; track t) {
-        <label class="radio" [class.seleccionado]="motivoSel() === t">
-          <input type="radio" formControlName="motivo" [value]="t" />
-          <span>{{ etiquetaTipo[t] }}</span>
-        </label>
-      }
+      <div class="segmentado">
+        @for (t of tipos; track t) {
+          <label class="radio segmento" [class.seleccionado]="motivoSel() === t">
+            <input type="radio" formControlName="motivo" [value]="t" />
+            <span>{{ etiquetaTipo[t] }}</span>
+          </label>
+        }
+      </div>
     </fieldset>
 
     <!-- Proveedor: solo en "Compra a proveedor" -->
@@ -76,7 +78,7 @@
     </div>
 
     <!-- Cantidad | Costo unitario -->
-    <div class="fila">
+    <div class="campos-fila">
       <div class="campo">
         <label for="cantidad">Cantidad</label>
         <input
@@ -95,8 +97,8 @@
 
       <div class="campo">
         <label for="costo">Costo unitario</label>
-        <div class="con-prefijo">
-          <span class="prefijo" aria-hidden="true">$</span>
+        <div class="campo-moneda">
+          <span aria-hidden="true">$</span>
           <input
             id="costo"
             type="number"
@@ -119,7 +121,7 @@
     </div>
 
     <!-- Fecha de ingreso | Total -->
-    <div class="fila">
+    <div class="campos-fila">
       <div class="campo">
         <label for="fecha">Fecha de ingreso</label>
         <input
@@ -168,7 +170,7 @@
     </div>
 
     <!-- Botones -->
-    <div class="acciones">
+    <div class="formulario-acciones">
       <button
         type="button"
         class="btn btn-secundario"

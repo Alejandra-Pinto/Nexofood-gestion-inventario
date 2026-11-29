@@ -113,9 +113,9 @@
       <!-- Medio de pago -->
       <div>
         <span class="etiqueta">Medio de pago <span class="obligatorio">*</span></span>
-        <div class="medios" role="radiogroup" aria-label="Medio de pago">
+        <div class="medios fichas" role="radiogroup" aria-label="Medio de pago">
           @for (m of medios; track m.valor) {
-            <button type="button" class="medio" role="radio" [attr.aria-checked]="medio() === m.valor"
+            <button type="button" class="medio ficha" role="radio" [attr.aria-checked]="medio() === m.valor"
               [class.seleccionado]="medio() === m.valor" (click)="elegirMedio(m.valor)">
               {{ m.texto }}
             </button>

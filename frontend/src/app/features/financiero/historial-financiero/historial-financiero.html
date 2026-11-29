@@ -1,24 +1,26 @@
-<header class="encabezado">
+<header class="pagina-cabecera">
   <div>
     <h1>Control financiero</h1>
-    <p class="subtitulo">Historial de ingresos y egresos del establecimiento y saldo actual para el cuadre.</p>
+    <p class="pagina-subtitulo">Historial de ingresos y egresos del establecimiento y saldo actual para el cuadre.</p>
   </div>
   @if (esAdmin()) {
-    <div class="acciones">
+    <div class="pagina-acciones">
       <a class="btn btn-secundario" routerLink="/financiero/ingresos" data-test="ir-ingreso">+ Registrar ingreso</a>
       <a class="btn btn-primario" routerLink="/financiero/egresos" data-test="ir-egreso">− Registrar egreso</a>
     </div>
   }
 </header>
 
-<div class="pagina">
+<div class="pagina-cuerpo">
   @if (error()) {
     <div class="alerta alerta-error" role="alert">
       ⚠ {{ error() }}
       <button type="button" class="btn btn-secundario btn-sm" (click)="cargar()">Reintentar</button>
     </div>
   } @else if (cargando() && !historial()) {
-    <p class="muted centro">Cargando movimientos…</p>
+    <div class="esq-totales" aria-busy="true" aria-label="Cargando movimientos">
+      <div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div>
+    </div>
   } @else if (historial(); as h) {
     <!-- ===== SCRUM-251 Saldo neto actual ===== -->
     <section class="totales" aria-label="Resumen financiero">
@@ -54,10 +56,10 @@
     <section class="card tabla-card">
       <div class="tabla-encabezado">
         <h2>Movimientos</h2>
-        <div class="pestanas" role="group" aria-label="Tipo de movimiento">
-          <button type="button" class="pestana" [class.activa]="vista() === 'TODOS'" (click)="vista.set('TODOS')">Todos ({{ cuenta().TODOS }})</button>
-          <button type="button" class="pestana" [class.activa]="vista() === 'INGRESO'" (click)="vista.set('INGRESO')">Ingresos ({{ cuenta().INGRESO }})</button>
-          <button type="button" class="pestana" [class.activa]="vista() === 'EGRESO'" (click)="vista.set('EGRESO')">Egresos ({{ cuenta().EGRESO }})</button>
+        <div class="pestanas segmentado" role="group" aria-label="Tipo de movimiento">
+          <button type="button" class="pestana segmento" [class.activa]="vista() === 'TODOS'" (click)="vista.set('TODOS')">Todos ({{ cuenta().TODOS }})</button>
+          <button type="button" class="pestana segmento" [class.activa]="vista() === 'INGRESO'" (click)="vista.set('INGRESO')">Ingresos ({{ cuenta().INGRESO }})</button>
+          <button type="button" class="pestana segmento" [class.activa]="vista() === 'EGRESO'" (click)="vista.set('EGRESO')">Egresos ({{ cuenta().EGRESO }})</button>
         </div>
       </div>
 
@@ -66,8 +68,8 @@
           <strong>{{ cuenta().TODOS === 0 ? msjSinMovimientos : 'No hay movimientos de este tipo.' }}</strong>
         </div>
       } @else {
-        <div class="tabla-wrap">
-          <table class="tabla">
+        <div class="tabla-datos-wrap">
+          <table class="tabla tabla-datos">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -82,24 +84,24 @@
             <tbody>
               @for (m of movimientos(); track m.id_movimiento) {
                 <tr>
-                  <td>{{ m.fecha_hora | date: 'dd/MM/yyyy' }}</td>
-                  <td>{{ m.fecha_hora | date: 'h:mm a' }}</td>
-                  <td class="concepto">
+                  <td data-label="Fecha">{{ m.fecha_hora | date: 'dd/MM/yyyy' }}</td>
+                  <td data-label="Hora">{{ m.fecha_hora | date: 'h:mm a' }}</td>
+                  <td class="concepto celda-titulo">
                     @if (m.id_pedido) {
                       <a class="link" [routerLink]="['/pedidos', m.id_pedido]">{{ m.concepto }}</a>
                     } @else {
                       {{ m.concepto }}
                     }
                   </td>
-                  <td>
+                  <td data-label="Tipo">
                     <span class="badge" [class]="'badge badge-' + m.tipo_movimiento.toLowerCase()">
                       {{ m.tipo_movimiento === 'INGRESO' ? 'Ingreso' : 'Egreso' }}
                     </span>
                     @if (m.origen === 'VENTA') { <span class="etiqueta-venta">Venta</span> }
                   </td>
-                  <td>{{ medio(m.medio_pago) }}</td>
-                  <td>{{ m.registrado_por ?? '—' }}</td>
-                  <td class="num monto" [class.monto-egreso]="m.tipo_movimiento === 'EGRESO'">
+                  <td data-label="Medio de pago">{{ medio(m.medio_pago) }}</td>
+                  <td data-label="Registrado por">{{ m.registrado_por ?? '—' }}</td>
+                  <td class="num monto" data-label="Monto" [class.monto-egreso]="m.tipo_movimiento === 'EGRESO'">
                     {{ m.tipo_movimiento === 'EGRESO' ? '−' : '+' }}{{ m.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
                   </td>
                 </tr>

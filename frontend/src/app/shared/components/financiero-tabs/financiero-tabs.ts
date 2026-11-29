@@ -6,33 +6,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-financiero-tabs',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="pestanas" aria-label="Módulo financiero">
-      <a routerLink="/financiero/ingresos" routerLinkActive="activa" class="pestana">Ingresos</a>
-      <a routerLink="/financiero/egresos" routerLinkActive="activa" class="pestana">Egresos</a>
+    <nav class="pestanas segmentado" aria-label="Módulo financiero">
+      <a routerLink="/financiero/ingresos" routerLinkActive="activa" class="pestana segmento">Ingresos</a>
+      <a routerLink="/financiero/egresos" routerLinkActive="activa" class="pestana segmento">Egresos</a>
     </nav>
   `,
   styles: `
     :host { display: block; padding: 16px 32px 0; }
-    .pestanas {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: 10px;
-    }
-    .pestana {
-      padding: 8px 20px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      transition: background 0.15s, color 0.15s;
-    }
-    .pestana:hover { background: var(--primario-suave); color: var(--primario); }
-    .pestana.activa { background: var(--primario); color: #fff; }
-    .pestana:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+    @media (max-width: 720px) { :host { padding: 12px 16px 0; } .pestanas { display: flex; width: 100%; } .segmento { flex: 1; } }
   `,
 })
 export class FinancieroTabs {}

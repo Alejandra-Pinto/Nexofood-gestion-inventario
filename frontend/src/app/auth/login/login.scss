@@ -95,7 +95,7 @@
   border-radius: 12px;
   transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
-.inp:hover { border-color: #8f96a3; }
+.inp:hover { border-color: var(--borde-hover); }
 .inp:focus-within { border-color: var(--primario); box-shadow: var(--anillo-campo); color: var(--primario); }
 .inp.err { border-color: var(--error); background: var(--error-suave); color: var(--error); }
 .inp.err:focus-within { box-shadow: var(--anillo-error); }

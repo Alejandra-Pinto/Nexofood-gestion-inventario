@@ -3,7 +3,7 @@ import { ToastService } from '../../../core/services/toast.service';
 
 /**
  * Pila de notificaciones. Va una sola vez en MainLayout.
- * Escritorio: esquina superior derecha. Móvil: abajo, al alcance del pulgar.
+ * Escritorio: esquina superior derecha. Móvil: arriba, bajo la barra del menú (nunca sobre los botones de acción).
  */
 @Component({
   selector: 'app-toast-container',
@@ -67,12 +67,11 @@ import { ToastService } from '../../../core/services/toast.service';
     .info .tiempo { background: var(--dorado); }
     .saliendo { animation: salir 0.24s ease-in forwards; }
     @keyframes entrar { from { opacity: 0; transform: translateY(-12px) scale(0.97); } }
-    @keyframes entrar-abajo { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
     @keyframes consumir { to { transform: scaleX(0); } }
     @keyframes salir { to { opacity: 0; transform: translateX(28px) scale(0.97); } }
-    @media (max-width: 640px) {
-      .pila { top: auto; right: 12px; left: 12px; width: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); flex-direction: column-reverse; }
-      .toast { animation-name: entrar-abajo; }
+    /* Móvil: arriba, bajo la barra del menú. Abajo taparían el botón principal de cada pantalla. */
+    @media (max-width: 900px) {
+      .pila { top: calc(64px + env(safe-area-inset-top, 0px)); right: 12px; left: 12px; width: auto; }
     }
   `],
 })

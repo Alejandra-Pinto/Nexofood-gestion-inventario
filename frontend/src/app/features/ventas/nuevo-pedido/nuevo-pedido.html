@@ -4,7 +4,7 @@
   @if (vista() === 'pedido') {
     <!-- ===================== MESA N ===================== -->
     <header class="barra">
-      <a class="volver" routerLink="/ventas/mesas" aria-label="Volver a Mis mesas">‹</a>
+      <a class="volver" routerLink="/ventas/mesas" aria-label="Volver a Mis mesas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></a>
       <div>
         <h1>{{ mesa ? 'Mesa ' + mesa : 'Pedido para llevar' }}</h1>
         <p>{{ pedidoActivo() ? etiquetaEstado[pedidoActivo()!.estado_pedido] : 'Atendiendo' }} · {{ nombreUsuario() }}</p>
@@ -14,7 +14,11 @@
     <div class="contenedor">
     <div class="cuerpo">
       @if (cargando()) {
-        <p class="muted centro">Cargando productos…</p>
+        <div class="filas" aria-busy="true" aria-label="Cargando productos">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="esq-fila esqueleto"></div>
+          }
+        </div>
       } @else if (errorCarga()) {
         <div class="alerta alerta-error">
           ⚠ No se pudieron cargar los productos. Revise que el backend esté corriendo.
@@ -166,7 +170,7 @@
   } @else {
     <!-- ===================== NUEVO CHORIPÁN (wizard de 3 pasos) ===================== -->
     <header class="barra">
-      <button type="button" class="volver" aria-label="Paso anterior" (click)="atras()">‹</button>
+      <button type="button" class="volver" aria-label="Paso anterior" (click)="atras()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
       <div>
         <h1>Nuevo choripán</h1>
         <p>Paso {{ paso() }}: {{ titulosPaso[paso()] }}</p>
@@ -191,6 +195,7 @@
       @switch (paso()) {
         @case (1) {
           <!-- ---------- Paso 1: Embutido ---------- -->
+          <div class="paso">
           <h2 class="titulo-paso">Elegí tu chori</h2>
           <div class="opciones">
             @for (p of choripanes(); track p.id_item) {
@@ -208,10 +213,12 @@
               </button>
             }
           </div>
+          </div>
         }
 
         @case (2) {
           <!-- ---------- Paso 2: Pan base ---------- -->
+          <div class="paso">
           <h2 class="titulo-paso">Elegí tu pan</h2>
           @if (panes().length === 0) {
             <p class="muted">No hay tipos de pan configurados: continúe al siguiente paso.</p>
@@ -238,10 +245,12 @@
               </button>
             }
           </div>
+          </div>
         }
 
         @case (3) {
           <!-- ---------- Paso 3: Salsas y Extras ---------- -->
+          <div class="paso">
           @if (aderezos().length > 0) {
             <h2 class="titulo-paso">Elegí tu aderezo</h2>
             <div class="chips" role="group" aria-label="Aderezo">
@@ -310,6 +319,7 @@
               <span>{{ choriCantidad() }}</span>
               <button type="button" aria-label="Sumar" (click)="cambiarChoriCantidad(choriCantidad() + 1)">+</button>
             </div>
+          </div>
           </div>
         }
       }
