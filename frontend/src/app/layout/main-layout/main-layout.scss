@@ -95,7 +95,8 @@
   small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: rgb(245 239 230 / 0.6); }
 }
 
-/* Botón de cerrar sesión (HU-1.1) */
+/* Botones de cambiar contraseña y cerrar sesión (HU-1.1) */
+.btn-logout + .btn-logout { margin-left: 0; }
 .btn-logout {
   margin-left: auto;
   flex-shrink: 0;

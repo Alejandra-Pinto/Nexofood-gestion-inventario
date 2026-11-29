@@ -9,13 +9,15 @@
  *   GET  /products              -> lista todos los ítems (filtro opcional ?tipo=PRODUCTO|INSUMO)
  *   GET  /products/:id          -> consulta un ítem por id
  *   POST /products              -> registra un producto o insumo (HU-2.1)
+ *   PATCH /products/:id         -> edita un producto o insumo (solo Administrador)
  *   GET  /categories            -> lista las categorías
  *
  * Implementar creación de ítem e inicialización de stock
  */
-import { Body, Controller, Get, Param, ParseEnumPipe, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseEnumPipe, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { CreateItemDto } from './dto/create-item.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
 import { TipoItem } from './entities/item-inventario.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -55,6 +57,16 @@ export class ProductsController {
   @Roles(RolUsuario.ADMINISTRADOR)
   create(@Body() dto: CreateItemDto) {
     return this.productsService.create(dto);
+  }
+
+  /**
+   * PATCH /products/:id -> edita nombre, categoría, stock mínimo, costo, precio o estado.
+   * Solo el Administrador. El stock no se edita aquí (va por movimientos de inventario).
+   */
+  @Patch('products/:id')
+  @Roles(RolUsuario.ADMINISTRADOR)
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateItemDto) {
+    return this.productsService.update(id, dto);
   }
 
   /** GET /categories  -> opciones del selector "Categoría" del formulario */

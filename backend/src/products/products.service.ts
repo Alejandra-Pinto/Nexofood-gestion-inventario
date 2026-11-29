@@ -12,6 +12,7 @@ import { Repository } from 'typeorm';
 import { Categoria } from './entities/categoria.entity';
 import { ItemInventario, TipoItem } from './entities/item-inventario.entity';
 import { CreateItemDto } from './dto/create-item.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
 
 @Injectable()
 export class ProductsService {
@@ -85,6 +86,46 @@ export class ProductsService {
       precio_venta: dto.tipo_item === TipoItem.INSUMO ? 0 : dto.precio_venta,
       estado_activo: dto.estado_activo ?? true, // por defecto queda activo
     });
+    return this.itemsRepo.save(item);
+  }
+
+  /**
+   * Edita un producto o insumo (solo Administrador).
+   *
+   *  1. El ítem debe existir                         -> si no, 404
+   *  2. Si cambia la categoría, debe existir          -> si no, 400
+   *  3. Si cambia el nombre, no puede repetir otro    -> si sí, 409
+   *  4. PRODUCTO: el precio de venta debe ser > 0     -> si no, 400
+   *     INSUMO: el precio de venta se mantiene en 0
+   */
+  async update(id: number, dto: UpdateItemDto): Promise<ItemInventario> {
+    const item = await this.findOne(id);
+
+    if (dto.id_categoria !== undefined && dto.id_categoria !== item.id_categoria) {
+      const categoria = await this.categoriasRepo.findOne({ where: { id_categoria: dto.id_categoria } });
+      if (!categoria) throw new BadRequestException('La categoría seleccionada no existe');
+    }
+
+    if (dto.nombre !== undefined) {
+      const duplicado = await this.itemsRepo
+        .createQueryBuilder('i')
+        .where('LOWER(TRIM(i.nombre)) = LOWER(TRIM(:nombre))', { nombre: dto.nombre })
+        .andWhere('i.id_item <> :id', { id })
+        .getOne();
+      if (duplicado) throw new ConflictException(`Ya existe un ítem llamado "${duplicado.nombre}"`);
+    }
+
+    // Solo los campos que llegaron (se descartan los undefined)
+    const cambios = Object.fromEntries(
+      Object.entries(dto).filter(([, valor]) => valor !== undefined),
+    ) as Partial<ItemInventario>;
+    if (item.tipo_item === TipoItem.INSUMO) {
+      cambios.precio_venta = 0;
+    } else if (dto.precio_venta !== undefined && dto.precio_venta < 1) {
+      throw new BadRequestException('El precio de venta de un producto debe ser mayor a 0');
+    }
+
+    Object.assign(item, cambios);
     return this.itemsRepo.save(item);
   }
 }

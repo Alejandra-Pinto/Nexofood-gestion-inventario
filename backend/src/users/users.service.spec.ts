@@ -5,6 +5,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { getMetadataArgsStorage } from 'typeorm';
 import { UsersService } from './users.service';
 import {
   PERMISOS_POR_ROL,
@@ -199,7 +200,19 @@ describe('UsersService · registro y consulta (HU-1.3)', () => {
     repo.findOne.mockResolvedValue(mockUser);
 
     const resultado = await service.findByCredencial('test@chori.com');
-    expect(repo.findOne).toHaveBeenCalledWith({ where: { credencial: 'test@chori.com' } });
+    expect(repo.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { credencial: 'test@chori.com' },
+        select: expect.objectContaining({ password_hash: true }),
+      }),
+    );
     expect(resultado).toEqual(mockUser);
   });
-});
+
+  it('password_hash tiene select:false para que nunca salga en otras consultas', () => {
+    const col = getMetadataArgsStorage().columns.find(
+      (c) => c.target === User && c.propertyName === 'password_hash',
+    );
+    expect(col?.options.select).toBe(false);
+  });
+});

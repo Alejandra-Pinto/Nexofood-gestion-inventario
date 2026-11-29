@@ -9,6 +9,7 @@ import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  ActualizarItem,
   Categoria,
   CrearItem,
   ItemInventario,
@@ -64,6 +65,13 @@ export class InventarioService {
   crear(item: CrearItem) {
     return this.http
       .post<ItemInventario>(`${this.api}/products`, item)
+      .pipe(map(normalizar));
+  }
+
+  /** PATCH /products/:id -> el Administrador edita un producto o insumo */
+  actualizar(id: number, cambios: ActualizarItem) {
+    return this.http
+      .patch<ItemInventario>(`${this.api}/products/${id}`, cambios)
       .pipe(map(normalizar));
   }
 

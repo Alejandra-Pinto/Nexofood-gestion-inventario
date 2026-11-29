@@ -30,6 +30,14 @@ export type CrearItem = Omit<ItemInventario, 'id_item' | 'estado_activo' | 'cost
   costo_fabricacion: number;
 };
 
+/**
+ * Campos que el Administrador puede editar (PATCH /products/:id).
+ * El tipo y el stock no se editan: el stock cambia con movimientos de inventario.
+ */
+export type ActualizarItem = Partial<
+  Pick<ItemInventario, 'nombre' | 'id_categoria' | 'stock_minimo' | 'precio_venta' | 'estado_activo'>
+> & { costo_fabricacion?: number };
+
 /** HU-2.2: true solo si el costo llegó del backend como número válido */
 export function tieneCosto(i: Pick<ItemInventario, 'costo_fabricacion'>): i is { costo_fabricacion: number } {
   return typeof i.costo_fabricacion === 'number' && Number.isFinite(i.costo_fabricacion);

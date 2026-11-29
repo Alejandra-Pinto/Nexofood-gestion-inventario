@@ -23,3 +23,35 @@
   .detalle-card { padding: 18px; }
   .detalle-datos { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Edición (solo Administrador) ---------- */
+.detalle-acciones { display: flex; gap: 8px; }
+
+.detalle-form { margin-top: 6px; }
+
+.detalle-form-fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0 16px;
+}
+
+.detalle-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  input { width: auto; }
+}
+
+.detalle-form-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.detalle-ok { margin-bottom: 12px; }
