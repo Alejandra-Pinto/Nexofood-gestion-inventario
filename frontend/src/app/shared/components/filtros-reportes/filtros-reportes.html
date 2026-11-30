@@ -4,10 +4,10 @@
     @if (mostrarModosFecha()) {
       <div class="campo campo-modo">
         <span class="etiqueta">Período</span>
-        <div class="pestanas" role="group" aria-label="Tipo de período">
+        <div class="pestanas segmentado" role="group" aria-label="Tipo de período">
           <button
             type="button"
-            class="pestana"
+            class="pestana segmento"
             [class.activa]="modoFecha() === 'diario'"
             (click)="cambiarModoFecha('diario')"
           >
@@ -15,7 +15,7 @@
           </button>
           <button
             type="button"
-            class="pestana"
+            class="pestana segmento"
             [class.activa]="modoFecha() === 'mensual'"
             (click)="cambiarModoFecha('mensual')"
           >
@@ -23,7 +23,7 @@
           </button>
           <button
             type="button"
-            class="pestana"
+            class="pestana segmento"
             [class.activa]="modoFecha() === 'personalizado'"
             (click)="cambiarModoFecha('personalizado')"
           >
