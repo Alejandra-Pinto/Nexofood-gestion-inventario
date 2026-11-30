@@ -9,7 +9,10 @@
   } @else if (error()) {
     <div class="alerta alerta-error">⚠ No se pudo cargar el detalle del ítem.</div>
   } @else if (item(); as i) {
-    <h3 class="detalle-nombre">{{ i.nombre }}</h3>
+    <div class="detalle-principal">
+      <span class="detalle-imagen"><app-item-imagen [src]="i.imagen_url" [nombre]="i.nombre" /></span>
+      <h3 class="detalle-nombre">{{ i.nombre }}</h3>
+    </div>
 
     <dl class="detalle-datos">
       <div>

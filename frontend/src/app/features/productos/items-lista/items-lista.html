@@ -119,7 +119,7 @@
               <tr [class.inactivo]="!i.estado_activo"
                   [class.fila-bajo]="i.estado_activo && nivel(i) === 'bajo'"
                   [class.fila-agotado]="i.estado_activo && nivel(i) === 'agotado'">
-                <td class="nombre">{{ i.nombre }}</td>
+                <td class="nombre"><span class="nombre-celda"><span class="miniatura"><app-item-imagen [src]="i.imagen_url" [nombre]="i.nombre" /></span>{{ i.nombre }}</span></td>
                 <td class="num" data-label="Cantidad disponible"><strong>{{ i.cantidad_stock }}</strong></td>
                 <td data-label="Tipo">{{ i.tipo_item === 'PRODUCTO' ? 'Producto' : 'Insumo' }}</td>
                 <td class="muted" data-label="Categoría">{{ nombreCategoria(i.id_categoria) }}</td>

@@ -8,6 +8,7 @@
  *
  * HU-2.1 · SCRUM-121 Diseñar formulario de registro de ítems
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
@@ -25,7 +26,7 @@ type FiltroTipo = TipoItem | '';
 
 @Component({
   selector: 'app-items-lista',
-  imports: [ItemForm, ItemDetalle, CurrencyPipe, StockBadge],
+  imports: [ItemForm, ItemDetalle, CurrencyPipe, StockBadge, ItemImagen],
   templateUrl: './items-lista.html',
   styleUrl: './items-lista.scss',
 })

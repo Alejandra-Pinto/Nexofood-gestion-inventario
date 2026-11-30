@@ -11,6 +11,7 @@
  *   - La protección real está en el backend (ConfidencialidadInterceptor):
  *     a un no-admin el campo ni siquiera le llega en el JSON.
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, computed, inject, input, output, signal, effect } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { InventarioService } from '../../../core/services/inventario.service';
@@ -20,7 +21,7 @@ import { StockBadge } from '../../../shared/components/stock-badge/stock-badge';
 
 @Component({
   selector: 'app-item-detalle',
-  imports: [CurrencyPipe, StockBadge],
+  imports: [CurrencyPipe, StockBadge, ItemImagen],
   templateUrl: './item-detalle.html',
   styleUrl: './item-detalle.scss',
 })

@@ -22,6 +22,8 @@ export interface ItemInventario {
   costo_fabricacion?: number;
   precio_venta: number;
   estado_activo: boolean;
+  /** Imagen del producto. Opcional: si el backend no la envía, se muestra la inicial de la marca. */
+  imagen_url?: string | null;
 }
 
 /** Datos que se envían al registrar (el id y el estado los pone el backend) */
