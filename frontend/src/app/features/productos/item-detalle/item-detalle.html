@@ -68,6 +68,21 @@
         }
       </div>
 
+      <!-- Imagen (opcional): la miniatura se actualiza mientras se escribe la URL -->
+      <div class="campo">
+        <label for="ed-imagen">Imagen <span class="ayuda">(opcional)</span></label>
+        <div class="campo-imagen">
+          <span class="vista"><app-item-imagen [src]="form.controls.imagen_url.valid ? form.controls.imagen_url.value : null" [nombre]="form.controls.nombre.value" /></span>
+          <input id="ed-imagen" type="url" formControlName="imagen_url" maxlength="500" placeholder="https://..."
+            [class.invalido]="invalido('imagen_url')" />
+        </div>
+        @if (invalido('imagen_url')) {
+          <small class="error-txt">⚠ Debe ser un enlace que empiece por https://</small>
+        } @else {
+          <small class="ayuda">Enlace directo a la foto (https). Vacío = se muestra la inicial.</small>
+        }
+      </div>
+
       <label class="detalle-check">
         <input type="checkbox" formControlName="estado_activo" />
         <span>{{ i.tipo_item === 'PRODUCTO' ? 'Disponible para la venta' : 'Insumo activo' }}</span>
@@ -92,7 +107,10 @@
     @if (guardadoOk()) {
       <div class="alerta alerta-ok detalle-ok" role="status">✓ Cambios guardados.</div>
     }
-    <h3 class="detalle-nombre">{{ i.nombre }}</h3>
+    <div class="detalle-principal">
+      <span class="detalle-imagen"><app-item-imagen [src]="i.imagen_url" [nombre]="i.nombre" /></span>
+      <h3 class="detalle-nombre">{{ i.nombre }}</h3>
+    </div>
 
     <dl class="detalle-datos">
       <div>

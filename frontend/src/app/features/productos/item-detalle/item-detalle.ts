@@ -17,6 +17,7 @@
  *     (solo productos) y si el ítem está activo para la venta.
  *   - El stock NO se edita aquí: cambia con ingresos y salidas de inventario.
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, computed, inject, input, output, signal, effect } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -28,7 +29,7 @@ import { StockBadge } from '../../../shared/components/stock-badge/stock-badge';
 
 @Component({
   selector: 'app-item-detalle',
-  imports: [CurrencyPipe, ReactiveFormsModule, StockBadge],
+  imports: [CurrencyPipe, ReactiveFormsModule, StockBadge, ItemImagen],
   templateUrl: './item-detalle.html',
   styleUrl: './item-detalle.scss',
 })
@@ -73,6 +74,7 @@ export class ItemDetalle {
     stock_minimo: [0, [Validators.required, Validators.min(0), Validators.pattern(ItemDetalle.ENTERO)]],
     costo_fabricacion: [0, [Validators.required, Validators.min(0), Validators.pattern(ItemDetalle.ENTERO)]],
     precio_venta: [0, [Validators.required, Validators.min(1), Validators.pattern(ItemDetalle.ENTERO)]],
+    imagen_url: ['', [Validators.maxLength(500), Validators.pattern(/^\s*(https:\/\/\S+)?\s*$/)]],
     estado_activo: [true],
   });
 
@@ -92,6 +94,7 @@ export class ItemDetalle {
       stock_minimo: i.stock_minimo,
       costo_fabricacion: i.costo_fabricacion ?? 0,
       precio_venta: i.precio_venta,
+      imagen_url: i.imagen_url ?? '',
       estado_activo: i.estado_activo,
     });
     // Un insumo no tiene precio de venta: el control no se valida
@@ -128,6 +131,7 @@ export class ItemDetalle {
       id_categoria: Number(v.id_categoria),
       stock_minimo: Number(v.stock_minimo),
       estado_activo: v.estado_activo,
+      imagen_url: v.imagen_url.trim() || null,
     };
     if (i.tipo_item === 'PRODUCTO') cambios.precio_venta = Number(v.precio_venta);
     if (this.form.controls.costo_fabricacion.enabled) cambios.costo_fabricacion = Number(v.costo_fabricacion);

@@ -15,12 +15,6 @@
     <app-item-form (creado)="agregar($event)" (cancelado)="mostrarForm.set(false)" />
   }
 
-  <!-- HU-2.2 · Tarjeta "Ver detalles" (Prototipo 12). El costo solo aparece al Administrador -->
-  @if (detalleId(); as id) {
-    <app-item-detalle [idItem]="id" [categoria]="categoriaDetalle()" (cerrado)="detalleId.set(null)"
-      (actualizado)="reemplazar($event)" />
-  }
-
   <!-- ===== Tarjeta con la tabla de ítems ===== -->
   <section class="card tabla-card">
     <div class="tabla-encabezado">
@@ -120,7 +114,7 @@
               <tr [class.inactivo]="!i.estado_activo"
                   [class.fila-bajo]="i.estado_activo && nivel(i) === 'bajo'"
                   [class.fila-agotado]="i.estado_activo && nivel(i) === 'agotado'">
-                <td class="nombre">{{ i.nombre }}</td>
+                <td class="nombre"><span class="nombre-celda"><span class="miniatura"><app-item-imagen [src]="i.imagen_url" [nombre]="i.nombre" /></span>{{ i.nombre }}</span></td>
                 <td class="num" data-label="Cantidad disponible"><strong>{{ i.cantidad_stock }}</strong></td>
                 <td data-label="Tipo">{{ i.tipo_item === 'PRODUCTO' ? 'Producto' : 'Insumo' }}</td>
                 <td class="muted" data-label="Categoría">{{ nombreCategoria(i.id_categoria) }}</td>
@@ -135,7 +129,7 @@
                   }
                 </td>
                 <td data-label="Detalle">
-                  <button type="button" class="btn btn-secundario btn-sm" (click)="detalleId.set(i.id_item)">Ver detalles</button>
+                  <a class="btn btn-secundario btn-sm" [routerLink]="['/productos', i.id_item]">Ver detalles</a>
                 </td>
               </tr>
             } @empty {

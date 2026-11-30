@@ -22,6 +22,8 @@ export interface ItemInventario {
   costo_fabricacion?: number;
   precio_venta: number;
   estado_activo: boolean;
+  /** Imagen del producto. Opcional: si el backend no la envía, se muestra la inicial de la marca. */
+  imagen_url?: string | null;
 }
 
 /** Datos que se envían al registrar (el id y el estado los pone el backend) */
@@ -35,7 +37,7 @@ export type CrearItem = Omit<ItemInventario, 'id_item' | 'estado_activo' | 'cost
  * El tipo y el stock no se editan: el stock cambia con movimientos de inventario.
  */
 export type ActualizarItem = Partial<
-  Pick<ItemInventario, 'nombre' | 'id_categoria' | 'stock_minimo' | 'precio_venta' | 'estado_activo'>
+  Pick<ItemInventario, 'nombre' | 'id_categoria' | 'stock_minimo' | 'precio_venta' | 'estado_activo' | 'imagen_url'>
 > & { costo_fabricacion?: number };
 
 /** HU-2.2: true solo si el costo llegó del backend como número válido */

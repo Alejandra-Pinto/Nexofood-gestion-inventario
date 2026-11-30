@@ -22,6 +22,7 @@
  * Si la mesa ya tiene un pedido activo se muestra ese pedido (solo lectura);
  * agregarle productos corresponde a la HU-3.3 (modificar pedido).
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -92,7 +93,7 @@ function consumidoresDe(adicionales: AdicionalElegido[] = [], promo?: OpcionProm
 
 @Component({
   selector: 'app-nuevo-pedido',
-  imports: [CurrencyPipe, RouterLink, TicketComandaComponent, AlertaStock],
+  imports: [CurrencyPipe, RouterLink, TicketComandaComponent, AlertaStock, ItemImagen],
   templateUrl: './nuevo-pedido.html',
   styleUrl: './nuevo-pedido.scss',
 })

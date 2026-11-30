@@ -33,39 +33,10 @@
 
 .etiqueta {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted, #666);
-  margin-bottom: 6px;
-}
-
-.pestanas {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.pestana {
-  padding: 9px 14px;
-  border: 1px solid var(--borde, #e0e0e0);
-  border-radius: 10px;
-  background: var(--superficie, #fff);
-  color: var(--texto, #333);
-  font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
-
-  &:hover {
-    border-color: var(--primario, #8B0000);
-  }
-
-  &.activa {
-    background: var(--primario, #8B0000);
-    border-color: var(--primario, #8B0000);
-    color: #fff;
-  }
+  color: var(--texto);
+  margin-bottom: 6px;
 }
 
 .acciones {
@@ -78,16 +49,10 @@
   display: block;
   width: 100%;
   font-size: 0.85rem;
-  color: var(--muted, #666);
+  color: var(--muted);
   margin-top: 4px;
 }
 
 .error-txt {
   margin: 12px 0 0;
-  color: var(--error, #c0392b);
-  font-size: 0.85rem;
-}
-
-input.invalido {
-  border-color: var(--error, #c0392b);
 }

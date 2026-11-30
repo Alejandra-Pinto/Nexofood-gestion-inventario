@@ -25,6 +25,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // Detalle de un producto en pantalla propia (con botón "Volver a Productos")
+        path: 'productos/:id',
+        loadComponent: () =>
+          import('./features/productos/item-detalle-pagina/item-detalle-pagina').then(
+            (m) => m.ItemDetallePagina,
+          ),
+      },
+      {
         path: 'inventario',
         canActivate: [permisoGuard('inventario')],
         children: [

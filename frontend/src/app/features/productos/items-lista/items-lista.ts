@@ -8,13 +8,14 @@
  *
  * HU-2.1 · SCRUM-121 Diseñar formulario de registro de ítems
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { Categoria, ItemInventario, TipoItem, tieneStockBajo } from '../../../core/models/item-inventario.model';
 import { ItemForm } from '../item-form/item-form';
-import { ItemDetalle } from '../item-detalle/item-detalle';
 import { StockBadge } from '../../../shared/components/stock-badge/stock-badge';
 import { nivelStock } from '../../../core/models/item-inventario.model';
 
@@ -25,7 +26,7 @@ type FiltroTipo = TipoItem | '';
 
 @Component({
   selector: 'app-items-lista',
-  imports: [ItemForm, ItemDetalle, CurrencyPipe, StockBadge],
+  imports: [ItemForm, RouterLink, CurrencyPipe, StockBadge, ItemImagen],
   templateUrl: './items-lista.html',
   styleUrl: './items-lista.scss',
 })
@@ -45,13 +46,6 @@ export class ItemsLista {
   protected cargando = signal(true);
   protected error = signal(false);
   protected mostrarForm = signal(false);
-
-  /** HU-2.2: ítem abierto en la tarjeta "Ver detalles" (null = cerrada) */
-  protected detalleId = signal<number | null>(null);
-  protected categoriaDetalle = computed(() => {
-    const item = this.items().find((i) => i.id_item === this.detalleId());
-    return item ? this.nombreCategoria(item.id_categoria) : '—';
-  });
 
   // Filtros de la tabla
   protected filtroTipo = signal<FiltroTipo>('');
@@ -113,13 +107,6 @@ export class ItemsLista {
   /** Agrega a la tabla el ítem recién creado, en orden alfabético */
   agregar(item: ItemInventario): void {
     this.items.update((lista) => [...lista, item].sort((a, b) => a.nombre.localeCompare(b.nombre)));
-  }
-
-  /** El Administrador editó un ítem en la tarjeta de detalle: se actualiza la fila */
-  reemplazar(item: ItemInventario): void {
-    this.items.update((lista) =>
-      lista.map((i) => (i.id_item === item.id_item ? item : i)).sort((a, b) => a.nombre.localeCompare(b.nombre)),
-    );
   }
 
   /** Quita los filtros de la tabla */

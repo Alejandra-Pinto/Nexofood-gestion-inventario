@@ -9,6 +9,7 @@
  *        · SCRUM-123 Creación de ítem e inicialización de stock
  *        · SCRUM-124 Validar duplicados y campos obligatorios
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -25,7 +26,7 @@ const ENTERO = /^\d+$/;
 
 @Component({
   selector: 'app-item-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ItemImagen],
   templateUrl: './item-form.html',
   styleUrl: './item-form.scss',
 })
@@ -55,6 +56,7 @@ export class ItemForm {
     stock_minimo: [0, [Validators.required, Validators.min(0), Validators.pattern(ENTERO)]],
     costo_fabricacion: [0, [Validators.required, Validators.min(0), Validators.pattern(ENTERO)]],
     precio_venta: [0, [Validators.required, Validators.min(1), Validators.pattern(ENTERO)]],
+    imagen_url: ['', [Validators.maxLength(500), Validators.pattern(/^\s*(https:\/\/\S+)?\s*$/)]],
   });
 
   /** Tipo seleccionado, como signal, para mostrar/ocultar el precio de venta */
@@ -104,6 +106,7 @@ export class ItemForm {
       ...valores,
       nombre: valores.nombre.trim().replace(/\s+/g, ' '), // limpia espacios extra
       precio_venta: valores.tipo_item === 'INSUMO' ? 0 : valores.precio_venta,
+      imagen_url: valores.imagen_url.trim() || null,
     };
 
     this.guardando.set(true);

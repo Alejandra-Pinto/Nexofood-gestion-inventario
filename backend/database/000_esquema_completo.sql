@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS item_inventario (
     costo_fabricacion  INTEGER NOT NULL DEFAULT 0,
     precio_venta       INTEGER NOT NULL DEFAULT 0,
     estado_activo      BOOLEAN NOT NULL DEFAULT TRUE,
+    imagen_url         VARCHAR(500),
 
     CONSTRAINT ck_item_tipo CHECK (tipo_item IN ('PRODUCTO', 'INSUMO')),
     CONSTRAINT ck_item_stock CHECK (cantidad_stock >= 0 AND stock_minimo >= 0),

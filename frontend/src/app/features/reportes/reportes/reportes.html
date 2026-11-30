@@ -1,13 +1,13 @@
 <!-- Reportes: resumen del período y ventas -->
-<header class="encabezado no-print">
+<header class="encabezado pagina-cabecera no-print">
   <div>
     <h1>Reportes y estadísticas</h1>
-    <p class="subtitulo">Resumen de pedidos, ventas y anulaciones del período seleccionado.</p>
+    <p class="pagina-subtitulo">Resumen de pedidos, ventas y anulaciones del período seleccionado.</p>
   </div>
-  <div class="acciones-reporte">
+  <div class="acciones-reporte pagina-acciones">
     <button
       type="button"
-      class="btn btn-secundario"
+      class="btn btn-secundario btn-sm"
       [disabled]="cargando() || sinDatosReporte()"
       (click)="imprimir()"
       title="Imprimir formato limpio"
@@ -21,7 +21,7 @@
     @if (pestana() === 'financiero') {
       <button
         type="button"
-        class="btn btn-secundario"
+        class="btn btn-secundario btn-sm"
         [disabled]="cargando() || sinDatosReporte()"
         (click)="descargarExcel()"
         title="Descargar archivo para Excel (CSV)"
@@ -34,7 +34,7 @@
     }
     <button
       type="button"
-      class="btn btn-primario"
+      class="btn btn-primario btn-sm"
       [disabled]="cargando() || sinDatosReporte()"
       (click)="descargarPdf()"
       title="Descargar archivo en PDF"
@@ -64,15 +64,15 @@
 </div>
 
 <!-- Pestañas del reporte -->
-<nav class="tabs no-print" aria-label="Tipo de reporte">
-  <button type="button" class="tab" [class.activa]="pestana() === 'resumen'" (click)="cambiarPestana('resumen')">Resumen del período</button>
-  <button type="button" class="tab" [class.activa]="pestana() === 'ventas'" (click)="cambiarPestana('ventas')">Ventas</button>
-  <button type="button" class="tab" [class.activa]="pestana() === 'productos'" (click)="cambiarPestana('productos')">Productos más vendidos</button>
-  <a class="tab" routerLink="/reportes/inventario">Inventario</a>
-  <button type="button" class="tab" [class.activa]="pestana() === 'financiero'" (click)="cambiarPestana('financiero')">Financiero</button>
+<nav class="tabs segmentado no-print" aria-label="Tipo de reporte">
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'resumen'" (click)="cambiarPestana('resumen')">Resumen del período</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'ventas'" (click)="cambiarPestana('ventas')">Ventas</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'productos'" (click)="cambiarPestana('productos')">Productos más vendidos</button>
+  <a class="tab segmento" routerLink="/reportes/inventario">Inventario</a>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'financiero'" (click)="cambiarPestana('financiero')">Financiero</button>
 </nav>
 
-<div class="pagina">
+<div class="pagina pagina-cuerpo">
   <!-- Filtros en reportes: componente reutilizable (HU-6.5 · SCRUM-228 / SCRUM-229) -->
   <app-filtros-reportes
     [desde]="desde()"
@@ -135,8 +135,8 @@
           <!-- Detalle de ventas -->
           <section class="card tabla-card">
             <h2>Ventas finalizadas</h2>
-            <div class="tabla-scroll">
-              <table class="tabla">
+            <div class="tabla-scroll tabla-datos-wrap">
+              <table class="tabla tabla-datos">
                 <thead>
                   <tr>
                     <th>Pedido</th>
@@ -150,12 +150,12 @@
                 <tbody>
                   @for (v of rv.ventas; track v.id_pedido) {
                     <tr>
-                      <td><a [routerLink]="['/pedidos', v.id_pedido]">#{{ v.id_pedido }}</a></td>
-                      <td>{{ v.fecha_hora | date: 'dd/MM/yyyy h:mm a' }}</td>
-                      <td>{{ v.numero_mesa ? 'Mesa ' + v.numero_mesa : 'Para llevar' }}</td>
-                      <td>{{ v.mesero ?? '—' }}</td>
-                      <td>{{ textoMedio[v.medio_pago] ?? v.medio_pago }}</td>
-                      <td class="num">{{ v.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                      <td data-label="Pedido" class="celda-titulo"><a [routerLink]="['/pedidos', v.id_pedido]">#{{ v.id_pedido }}</a></td>
+                      <td data-label="Fecha y hora">{{ v.fecha_hora | date: 'dd/MM/yyyy h:mm a' }}</td>
+                      <td data-label="Mesa">{{ v.numero_mesa ? 'Mesa ' + v.numero_mesa : 'Para llevar' }}</td>
+                      <td data-label="Mesero">{{ v.mesero ?? '—' }}</td>
+                      <td data-label="Medio de pago">{{ textoMedio[v.medio_pago] ?? v.medio_pago }}</td>
+                      <td class="num" data-label="Total">{{ v.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                     </tr>
                   }
                 </tbody>
@@ -237,8 +237,8 @@
           <!-- Movimientos consolidados (Prototipo 16) -->
           <section class="card tabla-card">
             <h2>Movimientos</h2>
-            <div class="tabla-scroll">
-              <table class="tabla" data-testid="fin-movimientos">
+            <div class="tabla-scroll tabla-datos-wrap">
+              <table class="tabla tabla-datos" data-testid="fin-movimientos">
                 <thead>
                   <tr>
                     <th>Fecha</th>
@@ -251,11 +251,11 @@
                 <tbody>
                   @for (m of movimientosPagina(); track m.id_movimiento) {
                     <tr>
-                      <td>{{ m.fecha_hora | date: 'dd/MM/yyyy' : '-0500' }}</td>
-                      <td><strong>{{ m.concepto }}</strong></td>
-                      <td><span class="chip-tipo" [class.ingreso]="m.tipo === 'INGRESO'" [class.egreso]="m.tipo === 'EGRESO'">{{ m.tipo === 'INGRESO' ? 'Ingreso' : 'Egreso' }}</span></td>
-                      <td>{{ textoMedio[m.medio_pago] ?? m.medio_pago }}</td>
-                      <td class="num"><strong>{{ cop(m.monto) }}</strong></td>
+                      <td data-label="Fecha">{{ m.fecha_hora | date: 'dd/MM/yyyy' : '-0500' }}</td>
+                      <td data-label="Concepto" class="celda-titulo">{{ m.concepto }}</td>
+                      <td data-label="Tipo"><span class="chip-tipo" [class.ingreso]="m.tipo === 'INGRESO'" [class.egreso]="m.tipo === 'EGRESO'">{{ m.tipo === 'INGRESO' ? 'Ingreso' : 'Egreso' }}</span></td>
+                      <td data-label="Medio de pago">{{ textoMedio[m.medio_pago] ?? m.medio_pago }}</td>
+                      <td class="num" data-label="Monto"><strong>{{ cop(m.monto) }}</strong></td>
                     </tr>
                   }
                 </tbody>
@@ -309,8 +309,8 @@
         <!-- Tabla ranking de productos -->
         <section class="card tabla-card">
           <h2>Ranking por unidades vendidas</h2>
-          <div class="tabla-scroll">
-            <table class="tabla">
+          <div class="tabla-scroll tabla-datos-wrap">
+            <table class="tabla tabla-datos">
               <thead>
                 <tr>
                   <th style="width: 80px;">Posición</th>
@@ -322,14 +322,14 @@
               <tbody>
                 @for (prod of rp.productos; track prod.id_item) {
                   <tr>
-                    <td>
+                    <td data-label="Posición">
                       <span class="posicion-badge" [class.oro]="prod.posicion === 1" [class.plata]="prod.posicion === 2" [class.bronce]="prod.posicion === 3">
                         #{{ prod.posicion }}
                       </span>
                     </td>
-                    <td><strong>{{ prod.nombre }}</strong></td>
-                    <td class="num">{{ prod.unidades_vendidas }}</td>
-                    <td class="num">{{ prod.total_recaudado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td data-label="Producto" class="celda-titulo">{{ prod.nombre }}</td>
+                    <td class="num" data-label="Unidades vendidas">{{ prod.unidades_vendidas }}</td>
+                    <td class="num" data-label="Total recaudado">{{ prod.total_recaudado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   </tr>
                 }
               </tbody>
@@ -440,8 +440,8 @@
       <!-- Detalle por día -->
       <section class="card tabla-card">
         <h2>Detalle por día</h2>
-        <div class="tabla-scroll">
-          <table class="tabla">
+        <div class="tabla-scroll tabla-datos-wrap">
+          <table class="tabla tabla-datos">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -454,11 +454,11 @@
             <tbody>
               @for (d of diasConMovimiento(); track d.fecha) {
                 <tr>
-                  <td>{{ d.fecha + 'T12:00:00' | date: 'EEE dd/MM/yyyy' }}</td>
-                  <td class="num">{{ d.pedidos }}</td>
-                  <td class="num">{{ d.ventas }}</td>
-                  <td class="num">{{ d.total_vendido | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-                  <td class="num">{{ d.anulados }}</td>
+                  <td data-label="Fecha" class="celda-titulo">{{ d.fecha + 'T12:00:00' | date: 'EEE dd/MM/yyyy' }}</td>
+                  <td class="num" data-label="Pedidos">{{ d.pedidos }}</td>
+                  <td class="num" data-label="Ventas">{{ d.ventas }}</td>
+                  <td class="num" data-label="Total vendido">{{ d.total_vendido | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num" data-label="Anulados">{{ d.anulados }}</td>
                 </tr>
               }
             </tbody>

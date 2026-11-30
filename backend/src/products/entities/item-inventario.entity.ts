@@ -54,4 +54,8 @@ export class ItemInventario {
   // Permite "desactivar" un ítem sin borrarlo (borrado lógico)
   @Column({ default: true })
   estado_activo: boolean;
+
+  // URL (https) de la foto del producto. Opcional
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  imagen_url?: string | null;
 }

@@ -73,7 +73,7 @@
         <!-- Choripanes configurados (tarjetas grandes con adicionales, combo y nota) -->
         @for (l of lineasChori(); track l.clave) {
           <article class="tarjeta">
-            <span class="foto">{{ l.producto.nombre.charAt(0) }}</span>
+            <span class="foto"><app-item-imagen [src]="l.producto.imagen_url" [nombre]="l.producto.nombre" /></span>
             <div class="tarjeta-info">
               <strong>{{ l.producto.nombre }}</strong>
               @if (l.adicionales?.length || l.promocion) {
@@ -112,7 +112,7 @@
               @let cant = cantidadEnPedido(p.id_item);
               <li class="fila" [class.elegida]="cant > 0" [class.agotada]="p.cantidad_stock <= 0">
                 <button type="button" class="fila-boton" [disabled]="p.cantidad_stock <= 0" (click)="sumar(p)">
-                  <span class="icono">{{ p.nombre.charAt(0) }}</span>
+                  <span class="icono"><app-item-imagen [src]="p.imagen_url" [nombre]="p.nombre" /></span>
                   <span class="fila-nombre">
                     {{ p.nombre }}
                     @if (p.cantidad_stock <= 0) { <small class="agotado">Agotado</small> }
@@ -201,7 +201,7 @@
             @for (p of choripanes(); track p.id_item) {
               <button type="button" class="opcion" [class.seleccionada]="choriSel()?.id_item === p.id_item"
                 [disabled]="p.cantidad_stock <= 0" (click)="elegirChori(p)">
-                <span class="foto">{{ p.nombre.charAt(0) }}</span>
+                <span class="foto"><app-item-imagen [src]="p.imagen_url" [nombre]="p.nombre" /></span>
                 <span class="opcion-info">
                   <strong>{{ p.nombre }}</strong>
                   <small class="muted">

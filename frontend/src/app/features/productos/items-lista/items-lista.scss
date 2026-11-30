@@ -45,12 +45,14 @@
   tbody tr:hover td { background: #fbf7f1; }
   .num { text-align: right; }
   .nombre { font-weight: 600; }
+  .nombre-celda { display: inline-flex; align-items: center; gap: 12px; }
   tr.inactivo td { opacity: 0.55; }
 }
 /* Nivel de stock: la fila se tiñe si el ítem está bajo o agotado (HU-2.5) */
 .tabla tr.fila-bajo td { background: var(--aviso-tenue); strong { color: #8a6d12; } }
 .tabla tr.fila-agotado td { background: var(--error-tenue); strong, &.nombre { color: var(--error); } }
 .centro { text-align: center; }
+.miniatura { flex: none; width: 38px; height: 38px; border-radius: 10px; font-size: 1rem; }
 .esq-fila { height: 54px; margin-bottom: 8px; border-radius: 10px; }
 .filtro-activo { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
 .link { border: 0; background: none; color: var(--primario); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }

@@ -8,6 +8,7 @@
  *               versión en la comanda (Impreso 12:45:22 · v2) e historial de impresión.
  *   - SCRUM-183 Pedido finalizado: edición deshabilitada con el motivo.
  */
+import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -82,7 +83,7 @@ export interface LineaEdicion {
 @Component({
   selector: 'app-pedido-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyPipe, DatePipe, RouterLink, TicketComandaComponent, EditarAdicionales],
+  imports: [CommonModule, FormsModule, CurrencyPipe, DatePipe, RouterLink, TicketComandaComponent, EditarAdicionales, ItemImagen],
   templateUrl: './pedido-detalle.html',
   styleUrl: './pedido-detalle.scss',
 })

@@ -1,7 +1,9 @@
 /* Tarjeta "Ver detalles" */
 .detalle-card { padding: 22px 24px; animation: aparecer-tarjeta 0.3s var(--ease) both; }
 .detalle-encabezado { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; h2 { font-size: 1.1rem; } }
-.detalle-nombre { margin: 0 0 16px; font-family: var(--fuente-titulos); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--primario); }
+.detalle-principal { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.detalle-imagen { flex: none; width: 88px; height: 88px; border-radius: 18px; font-size: 2.2rem; box-shadow: var(--sombra-1); }
+.detalle-nombre { margin: 0; font-family: var(--fuente-titulos); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--primario); }
 .esq-detalle { height: 120px; border-radius: 12px; }
 
 /* Cada dato es una celda: etiqueta pequeña arriba, valor abajo */

@@ -105,6 +105,7 @@ describe('ItemDetalle · edición (solo Administrador)', () => {
       estado_activo: true,
       precio_venta: 17500,
       costo_fabricacion: 5500,
+      imagen_url: null,
     });
     expect(req.request.body.cantidad_stock).toBeUndefined();
     req.flush({ ...producto, precio_venta: 17500 });

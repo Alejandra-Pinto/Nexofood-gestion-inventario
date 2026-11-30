@@ -12,6 +12,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   MaxLength,
   Min,
   ValidateIf,
@@ -60,4 +61,11 @@ export class CreateItemDto {
   @IsOptional()
   @IsBoolean()
   estado_activo?: boolean;
+
+  /** URL https de la foto (opcional). Vacío o null = sin imagen */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || null : value))
+  @IsUrl({ protocols: ['https'], require_protocol: true }, { message: 'La imagen debe ser una URL https válida' })
+  @MaxLength(500, { message: 'La URL de la imagen admite máximo 500 caracteres' })
+  imagen_url?: string | null;
 }

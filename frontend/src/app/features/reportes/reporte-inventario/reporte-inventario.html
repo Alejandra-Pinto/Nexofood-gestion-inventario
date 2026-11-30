@@ -1,12 +1,12 @@
-<header class="encabezado no-print">
+<header class="encabezado pagina-cabecera no-print">
   <div>
     <h1>Reportes y estadísticas</h1>
-    <p class="subtitulo">Consolidado de existencias de productos e insumos en tiempo real.</p>
+    <p class="pagina-subtitulo">Consolidado de existencias de productos e insumos en tiempo real.</p>
   </div>
-  <div class="acciones-reporte">
+  <div class="acciones-reporte pagina-acciones">
     <button
       type="button"
-      class="btn btn-secundario"
+      class="btn btn-secundario btn-sm"
       [disabled]="cargando() || inventarioVacio()"
       (click)="imprimir()"
       title="Imprimir formato limpio"
@@ -19,7 +19,7 @@
     </button>
     <button
       type="button"
-      class="btn btn-primario"
+      class="btn btn-primario btn-sm"
       [disabled]="cargando() || inventarioVacio()"
       (click)="descargarPdf()"
       title="Descargar archivo en PDF"
@@ -33,12 +33,12 @@
 </header>
 
 <!-- Pestañas del reporte -->
-<nav class="tabs no-print" aria-label="Tipo de reporte">
-  <a class="tab" [routerLink]="['/reportes']" [queryParams]="{ tab: 'resumen' }">Resumen del período</a>
-  <a class="tab" [routerLink]="['/reportes']" [queryParams]="{ tab: 'ventas' }">Ventas</a>
-  <a class="tab" [routerLink]="['/reportes']" [queryParams]="{ tab: 'productos' }">Productos más vendidos</a>
-  <span class="tab activa">Inventario</span>
-  <a class="tab" [routerLink]="['/reportes']" [queryParams]="{ tab: 'financiero' }">Financiero</a>
+<nav class="tabs segmentado no-print" aria-label="Tipo de reporte">
+  <a class="tab segmento" [routerLink]="['/reportes']" [queryParams]="{ tab: 'resumen' }">Resumen del período</a>
+  <a class="tab segmento" [routerLink]="['/reportes']" [queryParams]="{ tab: 'ventas' }">Ventas</a>
+  <a class="tab segmento" [routerLink]="['/reportes']" [queryParams]="{ tab: 'productos' }">Productos más vendidos</a>
+  <span class="tab segmento activa" aria-current="page">Inventario</span>
+  <a class="tab segmento" [routerLink]="['/reportes']" [queryParams]="{ tab: 'financiero' }">Financiero</a>
 </nav>
 
 <!-- Cabecera membretada exclusiva para formato de impresión (HU-6.6) -->
@@ -59,7 +59,7 @@
   </div>
 </div>
 
-<div class="pagina">
+<div class="pagina pagina-cuerpo">
   @if (errorCarga()) {
     <div class="alerta alerta-error" role="alert">
       <span>⚠ {{ errorCarga() }}</span>
@@ -104,10 +104,10 @@
 
     <!-- Barra interactiva de filtros y búsqueda (pantalla) -->
     <section class="card barra-controles no-print" aria-label="Controles de visualización">
-      <div class="pestanas" role="group" aria-label="Filtrar por tipo de ítem">
+      <div class="pestanas segmentado" role="group" aria-label="Filtrar por tipo de ítem">
         <button
           type="button"
-          class="pestana"
+          class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'TODOS'"
           (click)="cambiarFiltro('TODOS')"
         >
@@ -115,7 +115,7 @@
         </button>
         <button
           type="button"
-          class="pestana"
+          class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'PRODUCTO'"
           (click)="cambiarFiltro('PRODUCTO')"
         >
@@ -123,7 +123,7 @@
         </button>
         <button
           type="button"
-          class="pestana"
+          class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'INSUMO'"
           (click)="cambiarFiltro('INSUMO')"
         >
@@ -131,7 +131,7 @@
         </button>
         <button
           type="button"
-          class="pestana"
+          class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'BAJO_STOCK'"
           (click)="cambiarFiltro('BAJO_STOCK')"
         >
@@ -139,7 +139,7 @@
         </button>
         <button
           type="button"
-          class="pestana"
+          class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'AGOTADOS'"
           (click)="cambiarFiltro('AGOTADOS')"
         >
@@ -185,8 +185,8 @@
           </button>
         </div>
       } @else {
-        <div class="tabla-wrap">
-          <table class="tabla">
+        <div class="tabla-wrap tabla-datos-wrap">
+          <table class="tabla tabla-datos">
             <thead>
               <tr>
                 <th class="col-id">ID</th>
@@ -202,21 +202,21 @@
             <tbody>
               @for (item of itemsFiltrados(); track item.id_item) {
                 <tr [class.fila-alerta]="item.estado_stock === 'BAJO'" [class.fila-error]="item.estado_stock === 'AGOTADO'">
-                  <td class="col-id">#{{ item.id_item }}</td>
-                  <td class="col-nombre">
+                  <td class="col-id" data-label="ID">#{{ item.id_item }}</td>
+                  <td class="col-nombre celda-titulo">
                     <strong>{{ item.nombre }}</strong>
                   </td>
-                  <td>
+                  <td data-label="Tipo">
                     <span class="badge" [class.badge-producto]="item.tipo_item === 'PRODUCTO'" [class.badge-insumo]="item.tipo_item === 'INSUMO'">
                       {{ item.tipo_item === 'PRODUCTO' ? 'Producto' : 'Insumo' }}
                     </span>
                   </td>
-                  <td>{{ item.categoria }}</td>
-                  <td class="num col-stock">
+                  <td data-label="Categoría">{{ item.categoria }}</td>
+                  <td class="num col-stock" data-label="Stock actual">
                     <strong>{{ item.cantidad_stock }}</strong>
                   </td>
-                  <td class="num">{{ item.stock_minimo }}</td>
-                  <td>
+                  <td class="num" data-label="Stock mínimo">{{ item.stock_minimo }}</td>
+                  <td data-label="Estado">
                     <span
                       class="badge"
                       [class.badge-ok]="item.estado_stock === 'NORMAL'"
@@ -226,7 +226,7 @@
                       {{ item.estado_stock === 'NORMAL' ? 'Normal' : item.estado_stock === 'BAJO' ? 'Bajo stock' : 'Agotado' }}
                     </span>
                   </td>
-                  <td class="num">
+                  <td class="num" data-label="Precio venta">
                     @if (item.tipo_item === 'PRODUCTO') {
                       {{ item.precio_venta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
                     } @else {

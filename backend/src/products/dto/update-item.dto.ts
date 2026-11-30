@@ -10,7 +10,7 @@
  *    para que quede trazabilidad de cada entrada y salida.
  */
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, MaxLength, Min } from 'class-validator';
 
 export class UpdateItemDto {
   @IsOptional()
@@ -45,4 +45,11 @@ export class UpdateItemDto {
   @IsOptional()
   @IsBoolean({ message: 'El estado debe ser verdadero o falso' })
   estado_activo?: boolean;
+
+  /** URL https de la foto (opcional). Vacío o null = sin imagen */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() || null : value))
+  @IsUrl({ protocols: ['https'], require_protocol: true }, { message: 'La imagen debe ser una URL https válida' })
+  @MaxLength(500, { message: 'La URL de la imagen admite máximo 500 caracteres' })
+  imagen_url?: string | null;
 }

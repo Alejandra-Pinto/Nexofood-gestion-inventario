@@ -1,16 +1,16 @@
 <!-- Editar adicionales y formato de una línea existente del pedido -->
-<div class="modal-overlay" (click)="cerrar.emit()">
-  <div class="modal-adicionales" role="dialog" aria-modal="true" aria-labelledby="titulo-adicionales"
+<div class="ventana-velo" (click)="cerrar.emit()">
+  <div class="ventana ventana-ancha" role="dialog" aria-modal="true" aria-labelledby="titulo-adicionales"
     (click)="$event.stopPropagation()">
-    <header class="modal-header">
+    <header class="ventana-encabezado">
       <div>
         <h3 id="titulo-adicionales">Adicionales y formato</h3>
         <p class="muted">{{ producto().nombre }} · x{{ cantidad() }}</p>
       </div>
-      <button type="button" class="btn-cerrar" aria-label="Cerrar" (click)="cerrar.emit()">×</button>
+      <button type="button" class="ventana-cerrar" aria-label="Cerrar" (click)="cerrar.emit()">×</button>
     </header>
 
-    <div class="modal-cuerpo">
+    <div class="ventana-cuerpo">
       @if (panes().length > 0) {
         <h4>PAN</h4>
         <div class="chips" role="group" aria-label="Pan">
@@ -40,19 +40,19 @@
       }
 
       <h4>FORMATO</h4>
-      <div class="formato" role="group" aria-label="Formato">
-        <button type="button" [class.activo]="formatoIndividualActivo()" [attr.aria-pressed]="formatoIndividualActivo()"
+      <div class="formato segmentado" role="group" aria-label="Formato">
+        <button type="button" class="segmento" [class.activo]="formatoIndividualActivo()" [attr.aria-pressed]="formatoIndividualActivo()"
           (click)="elegirFormato(null)">
           Individual {{ precioFormato(null) | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
         </button>
         @for (pr of promociones(); track pr.id_promocion) {
-          <button type="button" [class.activo]="!mantenerPromo() && promoSel()?.id_promocion === pr.id_promocion"
+          <button type="button" class="segmento" [class.activo]="!mantenerPromo() && promoSel()?.id_promocion === pr.id_promocion"
             [attr.aria-pressed]="!mantenerPromo() && promoSel()?.id_promocion === pr.id_promocion" (click)="elegirFormato(pr)">
             {{ pr.nombre }} {{ precioFormato(pr) | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
           </button>
         }
         @if (promoActualNoVigente(); as actual) {
-          <button type="button" [class.activo]="mantenerPromo()" [attr.aria-pressed]="mantenerPromo()"
+          <button type="button" class="segmento" [class.activo]="mantenerPromo()" [attr.aria-pressed]="mantenerPromo()"
             (click)="conservarFormatoActual()">
             {{ actual }} (actual)
           </button>
@@ -92,7 +92,7 @@
       }
     </div>
 
-    <footer class="modal-footer">
+    <footer class="ventana-pie">
       <div class="precio">
         <span class="muted">{{ precioUnitario() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} c/u</span>
         <strong data-test="subtotal-adicionales">Subtotal {{ subtotal() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>

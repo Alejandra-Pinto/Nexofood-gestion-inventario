@@ -106,11 +106,12 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
+  overflow: hidden;
   background: linear-gradient(145deg, #7b272b, var(--brasa));
   color: var(--dorado);
   font-size: 1.5rem;
 }
-.icono { width: 38px; height: 38px; border-radius: 10px; background: var(--primario-suave); color: var(--primario); font-size: 1.1rem; }
+.icono { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; font-size: 1.1rem; }
 .pan-foto { height: 110px; background: linear-gradient(135deg, var(--dorado), var(--primario)); color: var(--marfil); font-size: 2.6rem; }
 
 /* ---------- Botón "+ Nuevo choripán" ---------- */
@@ -237,27 +238,6 @@
 
 /* Paso 3: aderezos, formato, adicionales y notas */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-.chip-opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 8px 16px;
-  border: 1px solid var(--borde-campo);
-  border-radius: 99px;
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
-  &:hover:not(.activa) { border-color: var(--primario); }
-  &:active { transform: scale(0.97); }
-  &:focus-visible { outline: none; box-shadow: var(--anillo); }
-  &.activa { background: var(--brasa); border-color: var(--dorado); color: var(--marfil); }
-  &.sin-stock:not(.activa) { opacity: 0.55; text-decoration: line-through; }
-}
 .formato {
   display: flex;
   gap: 4px;
