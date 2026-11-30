@@ -25,6 +25,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // Detalle de un producto en pantalla propia (con botón "Volver a Productos")
+        path: 'productos/:id',
+        loadComponent: () =>
+          import('./features/productos/item-detalle-pagina/item-detalle-pagina').then(
+            (m) => m.ItemDetallePagina,
+          ),
+      },
+      {
         path: 'inventario',
         canActivate: [permisoGuard('inventario')],
         children: [
@@ -78,6 +86,14 @@ export const routes: Routes = [
               ),
           },
         ],
+      },
+      {
+        // Cualquier usuario en sesión cambia su propia contraseña
+        path: 'cambiar-contrasena',
+        loadComponent: () =>
+          import('./features/cuenta/cambiar-password/cambiar-password').then(
+            (m) => m.CambiarPassword,
+          ),
       },
       {
         path: 'usuarios',
@@ -159,4 +175,4 @@ export const routes: Routes = [
   },
 
   { path: '**', redirectTo: 'login' },
-];
+];

@@ -300,6 +300,10 @@ input.invalido:focus, select.invalido:focus, textarea.invalido:focus { box-shado
 .formulario-tarjeta { padding: 28px 32px; border-radius: var(--radio); animation: aparecer-tarjeta 0.3s var(--ease) both; }
 .formulario-tarjeta > h2 { font-size: 1.15rem; }
 .formulario-descripcion { margin: 4px 0 22px; font-size: 0.85rem; color: var(--muted); }
+/* Campo de imagen: miniatura en vivo + URL */
+.campo-imagen { display: flex; align-items: center; gap: 12px; }
+.campo-imagen .vista { flex: none; width: 52px; height: 52px; border-radius: 12px; font-size: 1.3rem; box-shadow: var(--sombra-1); }
+.campo-imagen input { flex: 1; min-width: 0; }
 .campos-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .formulario-acciones { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 8px; }
 .campo-moneda { position: relative; }
@@ -383,6 +387,77 @@ input.invalido:focus, select.invalido:focus, textarea.invalido:focus { box-shado
   .tabla-datos .celda-titulo { order: -1; min-width: 0; padding-bottom: 8px; font-size: 1.02rem; text-align: left; }
   .tabla-datos td[data-label]::before { content: attr(data-label); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-align: left; }
 }
+
+/* ---------- Ventanas (modales): en celular se abren desde abajo, como una hoja ----------
+   Uso: <div class="ventana-velo"><div class="ventana" role="dialog" aria-modal="true">
+          <header class="ventana-encabezado"> … </header><div class="ventana-cuerpo"> … </div><footer class="ventana-pie"> … </footer> */
+.ventana-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(27 12 14 / 0.55);
+  backdrop-filter: blur(3px);
+  animation: velo-entra 0.2s var(--ease) both;
+}
+.ventana-velo.alto { z-index: 10000; }
+.ventana {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  border-radius: 20px;
+  background: var(--superficie);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45);
+  animation: modal-entra 0.28s var(--ease) both;
+}
+.ventana-encabezado { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--borde); }
+.ventana-encabezado h3 { margin: 0; font-family: var(--fuente-titulos); font-size: 1.2rem; font-weight: 600; color: var(--primario); }
+.ventana-cerrar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 1.5rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.ventana-cerrar:hover:not(:disabled) { background: var(--fondo); color: var(--texto); }
+.ventana-cerrar:focus-visible { outline: none; box-shadow: var(--anillo); }
+.ventana-cuerpo { padding: 20px 22px; overflow-y: auto; }
+.ventana-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--borde); background: var(--fondo); border-radius: 0 0 20px 20px; }
+.ventana-pie .btn-peligro { border-color: var(--error); background: var(--error); color: #fff; }
+.ventana-pie .btn-peligro:hover:not(:disabled) { background: #991b1b; }
+.btn-peligro { background: var(--superficie); color: var(--error); border-color: var(--error-borde); }
+.btn-peligro:hover:not(:disabled) { background: var(--error-suave); border-color: var(--error); }
+@keyframes velo-entra { from { opacity: 0; } }
+@keyframes modal-entra { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes modal-sube { from { opacity: 0; transform: translateY(40px); } }
+@media (max-width: 640px) {
+  .ventana-velo { align-items: flex-end; padding: 0; }
+  .ventana { max-width: none; max-height: 92dvh; border-radius: 20px 20px 0 0; animation-name: modal-sube; }
+  .ventana-pie { border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .ventana-pie .btn { flex: 1; min-height: 48px; }
+}
+
+/* ---------- Fichas redondeadas: opciones sueltas (pan, aderezo, notas rápidas) ---------- */
+.chip-opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 99px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.chip-opcion:hover:not(.activa) { border-color: var(--primario); }
+.chip-opcion:active { transform: scale(0.97); }
+.chip-opcion:focus-visible { outline: none; box-shadow: var(--anillo); }
+.chip-opcion.activa { background: var(--brasa); border-color: var(--dorado); color: var(--marfil); }
+.chip-opcion.sin-stock:not(.activa) { opacity: 0.55; text-decoration: line-through; }
 
 /* ---------- Esqueleto de carga: reemplaza los textos "Cargando…" ---------- */
 .esqueleto {

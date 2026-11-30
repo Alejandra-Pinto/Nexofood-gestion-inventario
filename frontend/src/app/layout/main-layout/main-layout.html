@@ -49,7 +49,13 @@
         <strong>{{ usuario()?.nombre ?? 'Administrador' }}</strong>
         <small>{{ usuario()?.rol ?? 'Chori Company' }}</small>
       </div>
-      <button type="button" class="btn-logout" (click)="logout()" title="Cerrar sesión">
+      <a class="btn-logout" routerLink="/cambiar-contrasena" (click)="cerrarMenu()" title="Cambiar contraseña" aria-label="Cambiar contraseña">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </a>
+      <button type="button" class="btn-logout" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>

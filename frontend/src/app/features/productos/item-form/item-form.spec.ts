@@ -85,6 +85,7 @@ describe('ItemForm', () => {
       stock_minimo: 5,
       costo_fabricacion: 5500,
       precio_venta: 12000,
+      imagen_url: null,
     });
     req.flush({ ...req.request.body, id_item: 1, estado_activo: true }, { status: 201, statusText: 'Created' });
     expect(cmp.exito()).toContain('20 unidades');
@@ -136,5 +137,27 @@ describe('ItemForm', () => {
 
     expect(cmp.form.controls.tipo_item.value).toBe('INSUMO');
     expect(cmp.form.controls.precio_venta.disabled).toBe(true);
+  });
+
+  it('la imagen es opcional y solo acepta enlaces https', async () => {
+    const { cmp } = await crear();
+    const c = cmp.form.controls.imagen_url;
+    expect(c.valid).toBe(true); // vacío = sin imagen
+    c.setValue('http://sitio.com/chori.jpg');
+    expect(c.invalid).toBe(true);
+    c.setValue('javascript:alert(1)');
+    expect(c.invalid).toBe(true);
+    c.setValue('https://sitio.com/chori.jpg');
+    expect(c.valid).toBe(true);
+  });
+
+  it('envía la URL de la imagen cuando se escribe', async () => {
+    const { cmp } = await crear();
+    llenar(cmp);
+    cmp.form.controls.imagen_url.setValue(' https://sitio.com/chori.jpg ');
+    cmp.guardar();
+    const req = http.expectOne(`${api}/products`);
+    expect(req.request.body.imagen_url).toBe('https://sitio.com/chori.jpg');
+    req.flush({ ...req.request.body, id_item: 3, estado_activo: true });
   });
 });

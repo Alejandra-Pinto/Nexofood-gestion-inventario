@@ -101,6 +101,21 @@
     }
   </div>
 
+  <!-- Imagen (opcional): la miniatura se actualiza mientras se escribe la URL -->
+  <div class="campo">
+    <label for="imagen">Imagen <span class="ayuda">(opcional)</span></label>
+    <div class="campo-imagen">
+      <span class="vista"><app-item-imagen [src]="form.controls.imagen_url.valid ? form.controls.imagen_url.value : null" [nombre]="form.controls.nombre.value" /></span>
+      <input id="imagen" type="url" formControlName="imagen_url" maxlength="500" placeholder="https://..."
+        [class.invalido]="invalido('imagen_url')" />
+    </div>
+    @if (invalido('imagen_url')) {
+      <small class="error-txt">⚠ Debe ser un enlace que empiece por https://</small>
+    } @else {
+      <small class="ayuda">Enlace directo a la foto (https). Si se deja vacío se muestra la inicial.</small>
+    }
+  </div>
+
   <!-- Mensajes de resultado -->
   @if (errorGeneral()) {
     <div class="alerta alerta-error">⚠ {{ errorGeneral() }}</div>

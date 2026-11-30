@@ -15,11 +15,6 @@
     <app-item-form (creado)="agregar($event)" (cancelado)="mostrarForm.set(false)" />
   }
 
-  <!-- HU-2.2 · Tarjeta "Ver detalles" (Prototipo 12). El costo solo aparece al Administrador -->
-  @if (detalleId(); as id) {
-    <app-item-detalle [idItem]="id" [categoria]="categoriaDetalle()" (cerrado)="detalleId.set(null)" />
-  }
-
   <!-- ===== Tarjeta con la tabla de ítems ===== -->
   <section class="card tabla-card">
     <div class="tabla-encabezado">
@@ -134,7 +129,7 @@
                   }
                 </td>
                 <td data-label="Detalle">
-                  <button type="button" class="btn btn-secundario btn-sm" (click)="detalleId.set(i.id_item)">Ver detalles</button>
+                  <a class="btn btn-secundario btn-sm" [routerLink]="['/productos', i.id_item]">Ver detalles</a>
                 </td>
               </tr>
             } @empty {

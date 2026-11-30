@@ -1,12 +1,15 @@
 @if (isLoading()) {
-  <div class="pantalla-cargando">
-    <p class="muted centro">Cargando pedido…</p>
+  <div class="pedido-pagina" aria-busy="true" aria-label="Cargando pedido">
+    <div class="esqueleto esq-pedido"></div>
   </div>
 } @else if (pedido(); as p) {
   <div class="pedido-pagina">
     <!-- Barra superior de navegación -->
     <nav class="barra-volver">
-      <a routerLink="/ventas/mesas" class="link-volver">‹ Volver a Mis mesas</a>
+      <a routerLink="/ventas/mesas" class="link-volver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        Volver a Mis mesas
+      </a>
     </nav>
 
     <!-- Tarjeta Principal del Pedido -->
@@ -35,13 +38,18 @@
 
       <!-- HU-5.3 · Información del Pago -->
       @if (p.pago) {
-        <div class="alerta alerta-pago" style="background: #E7F6EF; border: 1px solid #CFEADF; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-          <h4 style="color: #0F8A5F; margin: 0 0 0.5rem 0;">Información del Pago</h4>
-          <p style="margin: 0; font-size: 0.9rem; color: #333;">
-            <strong>Medio de pago:</strong> {{ p.pago.medio_pago }} <br>
-            <strong>Monto pagado:</strong> {{ p.pago.monto | currency:'COP':'symbol-narrow':'1.0-0' }} <br>
-            <strong>Fecha del pago:</strong> {{ p.pago.fecha_hora | date:'dd/MM/yyyy HH:mm' }}
-          </p>
+        <div class="alerta alerta-pago" role="status">
+          <span class="alerta-pago-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
+          <div>
+            <h4>Información del Pago</h4>
+            <p>
+              <strong>Medio de pago:</strong> {{ p.pago.medio_pago }} <br>
+              <strong>Monto pagado:</strong> {{ p.pago.monto | currency:'COP':'symbol-narrow':'1.0-0' }} <br>
+              <strong>Fecha del pago:</strong> {{ p.pago.fecha_hora | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
         </div>
       }
 
@@ -109,8 +117,8 @@
             <span class="contador-items">{{ p.detalles.length }} {{ p.detalles.length === 1 ? 'producto' : 'productos' }}</span>
           </div>
 
-          <div class="tabla-wrap">
-            <table class="tabla-productos">
+          <div class="tabla-wrap tabla-datos-wrap">
+            <table class="tabla-productos tabla-datos">
               <thead>
                 <tr>
                   <th>Producto</th>
@@ -122,7 +130,7 @@
               <tbody>
                 @for (d of p.detalles; track d.id_detalle) {
                   <tr>
-                    <td>
+                    <td class="celda-titulo">
                       <div class="prod-nombre">{{ d.item?.nombre ?? 'Producto #' + d.id_item }}</div>
                       @for (a of d.adicionales; track a.id_adicional) {
                         <div class="prod-adicional">+ {{ a.nombre_adicional }}{{ a.cantidad > 1 ? ' x' + a.cantidad : '' }}</div>
@@ -137,9 +145,9 @@
                         <div class="prod-comanda">Comanda #{{ d.id_comanda }}</div>
                       }
                     </td>
-                    <td class="num"><strong>x{{ d.cantidad }}</strong></td>
-                    <td class="num muted">{{ d.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-                    <td class="num bold">{{ d.cantidad * d.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="num" data-label="Cantidad"><strong>x{{ d.cantidad }}</strong></td>
+                    <td class="num muted" data-label="Precio unitario">{{ d.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="num bold" data-label="Subtotal">{{ d.cantidad * d.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   </tr>
                 }
               </tbody>
@@ -246,8 +254,8 @@
           </div>
 
           <!-- Tabla de productos en edición -->
-          <div class="tabla-wrap">
-            <table class="tabla-edicion">
+          <div class="tabla-wrap tabla-datos-wrap">
+            <table class="tabla-edicion tabla-datos">
               <thead>
                 <tr>
                   <th>Producto</th>
@@ -260,7 +268,7 @@
               <tbody>
                 @for (linea of lineasEdicion(); track linea.clave) {
                   <tr [class.fila-bloqueada]="linea.enviadoCocina" [attr.data-clave]="linea.clave">
-                    <td>
+                    <td class="celda-titulo">
                       <div class="bold">{{ linea.nombre }}</div>
                       <!-- HU-3.2: adicionales y combo de la línea (se conservan al editar) -->
                       @if (linea.extras.length) {
@@ -289,7 +297,7 @@
                         (ngModelChange)="linea.notas_especiales = $event"
                       />
                     </td>
-                    <td class="centro">
+                    <td class="centro cel-cantidad">
                       <div class="control-cantidad">
                         <button
                           type="button"
@@ -312,9 +320,9 @@
                       </div>
                       <small class="muted">{{ linea.cantidad_stock }} disponibles</small>
                     </td>
-                    <td class="num">{{ linea.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-                    <td class="num bold">{{ linea.cantidad * linea.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-                    <td class="centro">
+                    <td class="num cel-precio" data-label="Precio">{{ linea.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="num bold" data-label="Subtotal">{{ linea.cantidad * linea.precio_unitario | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="centro cel-accion">
                       @if (p.estado_pedido === 'PENDIENTE' || !linea.enviadoCocina) {
                         <button type="button" class="btn-eliminar" title="Eliminar producto" (click)="eliminarLinea(linea)">
                           Eliminar
@@ -349,6 +357,7 @@
             <div class="grid-productos-catalogo">
               @for (prod of productosFiltrados(); track prod.id_item) {
                 <div class="item-catalogo-card" [class.agotado]="prod.cantidad_stock <= 0">
+                  <span class="cat-img"><app-item-imagen [src]="prod.imagen_url" [nombre]="prod.nombre" /></span>
                   <div class="item-info">
                     <strong>{{ prod.nombre }}</strong>
                     <div class="item-meta">
@@ -417,11 +426,14 @@
 
     <!-- Modal de confirmación de reimpresión (Electron / Impresora física) -->
     @if (mostrarConfirmacion()) {
-      <div class="modal-confirm-overlay" (click)="cancelarConfirmacion()">
-        <div class="modal-confirm-card" (click)="$event.stopPropagation()">
+      <div class="ventana-velo alto" (click)="cancelarConfirmacion()">
+        <div class="ventana ventana-confirmar" role="alertdialog" aria-modal="true" aria-labelledby="titulo-reimpresion" (click)="$event.stopPropagation()">
           <div class="modal-confirm-header">
-            <div class="icono-aviso">Aviso</div>
-            <h3>Imprimir comanda{{ versionComanda() ? ' v' + versionComanda() : '' }}</h3>
+            <div class="icono-aviso">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" /><rect x="7" y="14" width="10" height="6" rx="1" /></svg>
+              <span class="solo-lectores">Aviso</span>
+            </div>
+            <h3 id="titulo-reimpresion">Imprimir comanda{{ versionComanda() ? ' v' + versionComanda() : '' }}</h3>
           </div>
           <p class="modal-confirm-body">
             ¿Estás seguro de que deseas enviar una nueva copia física a la impresora térmica para el <strong>Pedido #{{ p.id_pedido }}</strong>?
@@ -442,14 +454,14 @@
     <!-- HU-3.6 MODAL DE CONFIRMACIÓN DE ANULACIÓN (SOLO ADMIN Y CAJERO)       -->
     <!-- ===================================================================== -->
     @if (mostrarModalAnular()) {
-      <div class="modal-overlay">
-        <div class="modal-contenido modal-anular" role="dialog" aria-labelledby="titulo-anular">
-          <header class="modal-header">
+      <div class="ventana-velo">
+        <div class="ventana modal-anular" role="dialog" aria-modal="true" aria-labelledby="titulo-anular">
+          <header class="ventana-encabezado">
             <h3 id="titulo-anular">¿Anular Pedido #{{ p.id_pedido }}?</h3>
-            <button type="button" class="btn-cerrar-modal" [disabled]="anulando()" (click)="cerrarModalAnulacion()">×</button>
+            <button type="button" class="ventana-cerrar" aria-label="Cerrar" [disabled]="anulando()" (click)="cerrarModalAnulacion()">×</button>
           </header>
 
-          <div class="modal-cuerpo">
+          <div class="ventana-cuerpo">
             <p class="alerta-destructiva">
               Esta operación cambiará el estado del pedido a <strong>ANULADO</strong> y liberará la mesa asociada.
               Esta acción no se puede deshacer.
@@ -471,7 +483,7 @@
             </div>
           </div>
 
-          <footer class="modal-footer">
+          <footer class="ventana-pie">
             <button type="button" class="btn btn-secundario" [disabled]="anulando()" (click)="cerrarModalAnulacion()">
               Cancelar
             </button>

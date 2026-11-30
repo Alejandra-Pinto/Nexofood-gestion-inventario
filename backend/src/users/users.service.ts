@@ -53,8 +53,36 @@ export class UsersService {
     }
   }
 
+  /** Campos del usuario incluyendo el hash (password_hash tiene select:false en la entidad) */
+  private static readonly CON_HASH = {
+    id_usuario: true,
+    nombre_completo: true,
+    credencial: true,
+    password_hash: true,
+    rol: true,
+    estado_activo: true,
+    permisos: true,
+  } as const;
+
+  /** Login: único caso, junto con el cambio de contraseña, que lee el hash */
   async findByCredencial(credencial: string): Promise<User | null> {
-    return this.userRepository.findOne({ where: { credencial } });
+    return this.userRepository.findOne({
+      where: { credencial },
+      select: UsersService.CON_HASH,
+    });
+  }
+
+  /** Cambio de contraseña: busca al usuario en sesión con su hash */
+  async findByIdConHash(id_usuario: number): Promise<User | null> {
+    return this.userRepository.findOne({
+      where: { id_usuario },
+      select: UsersService.CON_HASH,
+    });
+  }
+
+  /** Guarda el nuevo hash de la contraseña (ya cifrado con bcrypt) */
+  async actualizarPassword(id_usuario: number, password_hash: string): Promise<void> {
+    await this.userRepository.update({ id_usuario }, { password_hash });
   }
 
   /** HU-1.4 · Lista los usuarios (sin password_hash) con sus permisos efectivos */
@@ -119,4 +147,4 @@ export class UsersService {
 
 
 
-}
+}

@@ -1,0 +1,18 @@
+<header class="pagina-cabecera">
+  <div>
+    <h1>Detalle del producto</h1>
+    <p class="pagina-subtitulo">Consulta la información del ítem y, si eres Administrador, edítala.</p>
+  </div>
+  <a routerLink="/productos" class="btn btn-secundario" data-testid="btn-volver">‹ Volver a Productos</a>
+</header>
+
+<div class="pagina-cuerpo detalle-pagina">
+  @if (idValido()) {
+    <app-item-detalle [idItem]="id()" [categoria]="categoria()" (cerrado)="volver()" (actualizado)="alActualizar($event)" />
+  } @else {
+    <div class="card vacio">
+      <p>El enlace del producto no es válido.</p>
+      <a routerLink="/productos" class="btn btn-primario">Ir a Productos</a>
+    </div>
+  }
+</div>
