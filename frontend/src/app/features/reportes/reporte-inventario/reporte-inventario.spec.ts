@@ -11,6 +11,7 @@ import { ReporteInventario } from './reporte-inventario';
 import { ReporteInventarioResultado } from '../../../core/models/reporte.model';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../core/services/toast.service';
+import { MSJ_ERROR_SERVIDOR } from '../../../core/utils/mensajes-error';
 
 describe('ReporteInventario (HU-6.1 y HU-6.6)', () => {
   let http: HttpTestingController;
@@ -265,7 +266,19 @@ describe('ReporteInventario (HU-6.1 y HU-6.6)', () => {
     expect(toastMock.exito).toHaveBeenCalledWith('Reporte de inventario descargado en PDF correctamente.');
   });
 
-  it('maneja errores HTTP del backend informando al usuario', async () => {
+  it('un error de negocio (4xx) muestra el motivo que envía el servidor', async () => {
+    const fixture = TestBed.createComponent(ReporteInventario);
+    const req = http.expectOne(urlEndpoint);
+    req.flush({ message: 'Rango de consulta inválido' }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const alerta = fixture.nativeElement.querySelector('.alerta-error');
+    expect(alerta).not.toBeNull();
+    expect(alerta.textContent).toContain('Rango de consulta inválido');
+  });
+
+  it('un error 5xx informa al usuario sin exponer el texto interno del servidor', async () => {
     const fixture = TestBed.createComponent(ReporteInventario);
     const req = http.expectOne(urlEndpoint);
     req.flush({ message: 'Error interno' }, { status: 500, statusText: 'Internal Server Error' });
@@ -274,6 +287,7 @@ describe('ReporteInventario (HU-6.1 y HU-6.6)', () => {
 
     const alerta = fixture.nativeElement.querySelector('.alerta-error');
     expect(alerta).not.toBeNull();
-    expect(alerta.textContent).toContain('Error interno');
+    expect(alerta.textContent).toContain(MSJ_ERROR_SERVIDOR);
+    expect(alerta.textContent).not.toContain('Error interno');
   });
 });

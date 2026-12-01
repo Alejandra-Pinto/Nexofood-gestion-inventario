@@ -1,8 +1,10 @@
 /** Pantalla: Reportes - Resumen del período y reporte de ventas */
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal, WritableSignal } from '@angular/core';
+import { Observable, Subscription } from 'rxjs';
+import { AuthService } from '../../../core/services/auth.service';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { ToastService } from '../../../core/services/toast.service';
 import {
@@ -22,6 +24,7 @@ import {
   TEXTO_MEDIO,
 } from '../../../core/models/reportes.model';
 import { FiltrosReportes } from '../../../shared/components/filtros-reportes/filtros-reportes';
+import { GraficoVentasDia } from '../../../shared/components/grafico-ventas-dia/grafico-ventas-dia';
 import {
   descargarReporteFinancieroCsv,
   descargarReporteFinancieroPdf,
@@ -29,7 +32,7 @@ import {
   descargarReporteResumenPdf,
   descargarReporteVentasPdf,
 } from '../../../core/utils/reporte-pdf.util';
-import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
+import { MSJ_ERROR_SERVIDOR, MSJ_SIN_CONEXION, textoDelServidor } from '../../../core/utils/mensajes-error';
 
 /** Pestañas del reporte (como en el prototipo de Reportes) */
 type Pestana = 'resumen' | 'ventas' | 'productos' | 'financiero';
@@ -39,15 +42,22 @@ const MOVIMIENTOS_POR_PAGINA = 10;
 
 @Component({
   selector: 'app-reportes',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, FiltrosReportes],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, FiltrosReportes, GraficoVentasDia],
   templateUrl: './reportes.html',
   styleUrl: './reportes.scss',
 })
-export class Reportes {
+export class Reportes implements OnDestroy {
   private service = inject(ReportesService);
   private toast = inject(ToastService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private auth = inject(AuthService);
 
+  /** Petición en curso: se cancela al lanzar otra para que una respuesta vieja no pise a la nueva */
+  private consulta?: Subscription;
+
+  /** Quién genera el reporte (membrete de impresión) */
+  protected readonly usuarioImpresion = computed(() => this.auth.usuarioActual()?.nombre ?? '—');
   protected readonly msjSinOperaciones = MSJ_SIN_OPERACIONES;
   protected readonly msjSinVentas = MSJ_SIN_VENTAS;
   protected readonly msjSinProductosVendidos = MSJ_SIN_PRODUCTOS_VENDIDOS;
@@ -66,6 +76,7 @@ export class Reportes {
   protected desde = signal(rangoDe('mes').desde);
   protected hasta = signal(rangoDe('mes').hasta);
   protected idItem = signal<number | ''>('');
+  protected idItemNombre = signal<string | null>(null);
   protected errorPeriodo = computed(() => {
     if (!this.desde() || !this.hasta()) return 'Indique la fecha inicial y la fecha final.';
     if (this.desde() > this.hasta()) return 'La fecha inicial no puede ser posterior a la fecha final.';
@@ -73,10 +84,12 @@ export class Reportes {
   });
 
   protected rangoTexto = computed(() => `${this.desde()} al ${this.hasta()}`);
+  /** El ítem solo filtra Ventas y Productos: en las demás pestañas no debe figurar en el criterio */
   protected criterioTexto = computed(() => {
     let t = `${this.desde()} al ${this.hasta()}`;
-    if (this.idItem()) {
-      t += ` · Ítem #${this.idItem()}`;
+    const aplicaItem = this.pestana() === 'ventas' || this.pestana() === 'productos';
+    if (aplicaItem && this.idItem()) {
+      t += this.idItemNombre() ? ` · Ítem: ${this.idItemNombre()}` : ` · Ítem #${this.idItem()}`;
     }
     return t;
   });
@@ -157,6 +170,10 @@ export class Reportes {
     return !r || r.sin_operaciones;
   });
 
+  ngOnDestroy(): void {
+    this.consulta?.unsubscribe();
+  }
+
   constructor() {
     const tabParam = this.route.snapshot.queryParamMap.get('tab');
     if (tabParam === 'ventas') {
@@ -172,6 +189,13 @@ export class Reportes {
   protected cambiarPestana(p: Pestana): void {
     if (this.pestana() === p) return;
     this.pestana.set(p);
+    // La pestaña queda en la URL (?tab=): sobrevive a F5 y se puede compartir el enlace
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: p === 'resumen' ? null : p },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     this.consultar();
   }
 
@@ -189,6 +213,7 @@ export class Reportes {
     this.desde.set(f.desde);
     this.hasta.set(f.hasta);
     this.idItem.set(f.id_item ?? '');
+    this.idItemNombre.set(f.nombre_item ?? null);
     this.consultar();
   }
 
@@ -198,63 +223,43 @@ export class Reportes {
     this.cargando.set(true);
     this.errorCarga.set(null);
 
-    if (this.pestana() === 'ventas') {
-      this.service.ventas(this.desde(), this.hasta(), this.idItem()).subscribe({
-        next: (r) => {
-          this.reporteVentas.set(r);
-          this.cargando.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.cargando.set(false);
-          this.reporteVentas.set(null);
-          this.errorCarga.set(this.mensajeError(e));
-        },
-      });
-      return;
+    switch (this.pestana()) {
+      case 'ventas':
+        return this.ejecutar(this.service.ventas(this.desde(), this.hasta(), this.idItem()), this.reporteVentas);
+      case 'financiero':
+        return this.ejecutar(this.service.financiero(this.desde(), this.hasta()), this.reporteFinanciero, () =>
+          this.paginaMovimientos.set(1),
+        );
+      case 'productos':
+        return this.ejecutar(
+          this.service.productosMasVendidos(this.desde(), this.hasta(), this.idItem()),
+          this.reporteProductos,
+        );
+      default:
+        return this.ejecutar(this.service.resumen(this.desde(), this.hasta()), this.resumen);
     }
+  }
 
-    if (this.pestana() === 'financiero') {
-      this.service.financiero(this.desde(), this.hasta()).subscribe({
-        next: (r) => {
-          this.reporteFinanciero.set(r);
-          this.paginaMovimientos.set(1);
-          this.cargando.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.cargando.set(false);
-          this.reporteFinanciero.set(null);
-          this.errorCarga.set(this.mensajeError(e));
-        },
-      });
-      return;
-    }
-
-    if (this.pestana() === 'productos') {
-      this.service.productosMasVendidos(this.desde(), this.hasta(), this.idItem()).subscribe({
-        next: (r) => {
-          this.reporteProductos.set(r);
-          this.cargando.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.cargando.set(false);
-          this.reporteProductos.set(null);
-          this.errorCarga.set(this.mensajeError(e));
-        },
-      });
-      return;
-    }
-
-    this.service.resumen(this.desde(), this.hasta()).subscribe({
+  /** Lanza la petición cancelando la anterior; guarda el resultado en su señal o deja el error visible */
+  private ejecutar<T>(origen: Observable<T>, destino: WritableSignal<T | null>, alExito?: () => void): void {
+    this.consulta?.unsubscribe();
+    this.consulta = origen.subscribe({
       next: (r) => {
-        this.resumen.set(r);
+        destino.set(r);
+        alExito?.();
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
+        destino.set(null);
         this.cargando.set(false);
-        this.resumen.set(null);
         this.errorCarga.set(this.mensajeError(e));
       },
     });
+  }
+
+  /** % de participación de un valor sobre el total (0 si no hay total) */
+  protected participacion(valor: number, total: number): number {
+    return total > 0 ? (valor / total) * 100 : 0;
   }
 
   /**
@@ -361,10 +366,9 @@ export class Reportes {
   }
 
   protected mensajeError(e: HttpErrorResponse): string {
-    const m = e.error?.message;
-    const texto = Array.isArray(m) ? m.join('. ') : m;
     if (e.status === 0) return MSJ_SIN_CONEXION;
     if (e.status === 403) return 'Solo el administrador puede consultar los reportes.';
-    return texto ?? 'No se pudo generar el reporte. Intente de nuevo.';
+    if (e.status >= 500) return MSJ_ERROR_SERVIDOR;
+    return textoDelServidor(e) ?? 'No se pudo generar el reporte. Intente de nuevo.';
   }
 }

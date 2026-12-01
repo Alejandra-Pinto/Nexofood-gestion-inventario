@@ -1,0 +1,87 @@
+.grafico { padding: 22px 24px 18px; }
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 18px;
+  h2 { margin: 0; }
+}
+.periodo { display: block; margin-top: 2px; text-transform: capitalize; }
+
+.leyenda { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.muestra { width: 12px; height: 12px; border-radius: 3px; background: var(--primario); }
+
+/* Eje vertical (valores) a la izquierda y área de barras a la derecha */
+.plot { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-bottom: 30px; }
+
+.eje {
+  position: relative;
+  min-width: 52px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  li { position: absolute; right: 0; transform: translateY(50%); white-space: nowrap; }
+}
+
+.area { position: relative; height: 190px; }
+.guia { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--borde); }
+
+.barras {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(2px, 0.6vw, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--borde-campo);
+}
+
+.dia { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; }
+.col { flex: 1; display: flex; align-items: flex-end; }
+
+.relleno {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--primario) 42%, white);
+  transform-origin: bottom;
+  animation: crecer 0.45s var(--ease) both;
+  transition: background-color 0.15s var(--ease);
+}
+.dia.mayor .relleno, .dia.activa .relleno { background: var(--primario); }
+.dia.activa .etiqueta { color: var(--texto); font-weight: 700; }
+
+.etiqueta {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Línea fija con el detalle del día (reemplaza al tooltip) */
+.detalle { margin: 0; min-height: 1.4em; font-size: 0.9rem; }
+.detalle strong { text-transform: capitalize; }
+
+@keyframes crecer { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .relleno { animation: none; } }
+@media (max-width: 560px) {
+  .area { height: 150px; }
+  .eje { min-width: 44px; }
+  .plot { gap: 6px; }
+  /* En 360 px caben unas 8 etiquetas: una de cada cuatro días y siempre el último */
+  .denso .dia:not(:nth-child(4n + 1)):not(:last-child) .etiqueta,
+  .denso .dia:nth-last-child(-n + 3):not(:last-child) .etiqueta { visibility: hidden; }
+}

@@ -58,18 +58,18 @@
       <strong>{{ pestana() === 'ventas' ? 'REPORTE GENERAL DE VENTAS' : pestana() === 'productos' ? 'REPORTE DE PRODUCTOS MÁS VENDIDOS' : pestana() === 'financiero' ? 'REPORTE FINANCIERO' : 'REPORTE RESUMEN DEL PERÍODO' }}</strong>
       <span class="criterio-print">Criterio: {{ criterioTexto() }}</span>
       <span>Generado el: {{ hoy | date: 'dd/MM/yyyy' }}</span>
-      <span>Usuario: Administrador</span>
+      <span>Usuario: {{ usuarioImpresion() }}</span>
     </div>
   </div>
 </div>
 
 <!-- Pestañas del reporte -->
 <nav class="tabs segmentado no-print" aria-label="Tipo de reporte">
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'resumen'" (click)="cambiarPestana('resumen')">Resumen del período</button>
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'ventas'" (click)="cambiarPestana('ventas')">Ventas</button>
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'productos'" (click)="cambiarPestana('productos')">Productos más vendidos</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'resumen'" [attr.aria-current]="pestana() === 'resumen' ? 'page' : null" (click)="cambiarPestana('resumen')">Resumen del período</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'ventas'" [attr.aria-current]="pestana() === 'ventas' ? 'page' : null" (click)="cambiarPestana('ventas')">Ventas</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'productos'" [attr.aria-current]="pestana() === 'productos' ? 'page' : null" (click)="cambiarPestana('productos')">Productos más vendidos</button>
   <a class="tab segmento" routerLink="/reportes/inventario">Inventario</a>
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'financiero'" (click)="cambiarPestana('financiero')">Financiero</button>
+  <button type="button" class="tab segmento" [class.activa]="pestana() === 'financiero'" [attr.aria-current]="pestana() === 'financiero' ? 'page' : null" (click)="cambiarPestana('financiero')">Financiero</button>
 </nav>
 
 <div class="pagina pagina-cuerpo">
@@ -84,7 +84,15 @@
   />
 
   @if (cargando()) {
-    <p class="muted centro">Generando reporte…</p>
+    <div class="carga-reporte" role="status" aria-live="polite" aria-busy="true">
+      <span class="solo-lectores">Generando reporte…</span>
+      <div class="cifras" aria-hidden="true">
+        <div class="esqueleto esq-cifra"></div>
+        <div class="esqueleto esq-cifra"></div>
+        <div class="esqueleto esq-cifra"></div>
+      </div>
+      <div class="esqueleto esq-tabla" aria-hidden="true"></div>
+    </div>
   } @else if (errorCarga()) {
     <div class="alerta alerta-error">⚠ {{ errorCarga() }}</div>
   } @else if (pestana() === 'ventas') {
@@ -112,6 +120,11 @@
             <span class="cifra-valor">{{ mayorVentaValor() | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
             <strong>Mayor venta</strong>
             <small>{{ mayorVenta() ? ('Pedido #' + mayorVenta()?.id_pedido + (mayorVenta()?.numero_mesa ? ' · Mesa ' + mayorVenta()?.numero_mesa : ' · Para llevar')) : 'Venta más alta del período' }}</small>
+          </article>
+          <article class="card cifra" data-testid="ticket-promedio-ventas">
+            <span class="cifra-valor">{{ rv.resumen.ticket_promedio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            <strong>Ticket promedio</strong>
+            <small>Valor medio por venta</small>
           </article>
         </section>
 
@@ -265,7 +278,7 @@
               <nav class="paginador no-print" aria-label="Páginas de movimientos">
                 <button type="button" (click)="irAPaginaMovimientos(paginaMovimientos() - 1)" [disabled]="paginaMovimientos() === 1" aria-label="Anterior">‹</button>
                 @for (p of paginas(); track p) {
-                  <button type="button" [class.activa]="p === paginaMovimientos()" (click)="irAPaginaMovimientos(p)">{{ p }}</button>
+                  <button type="button" [class.activa]="p === paginaMovimientos()" [attr.aria-current]="p === paginaMovimientos() ? 'page' : null" [attr.aria-label]="'Página ' + p" (click)="irAPaginaMovimientos(p)">{{ p }}</button>
                 }
                 <button type="button" (click)="irAPaginaMovimientos(paginaMovimientos() + 1)" [disabled]="paginaMovimientos() === totalPaginasMovimientos()" aria-label="Siguiente">›</button>
               </nav>
@@ -313,9 +326,10 @@
             <table class="tabla tabla-datos">
               <thead>
                 <tr>
-                  <th style="width: 80px;">Posición</th>
+                  <th class="col-posicion">Posición</th>
                   <th>Producto</th>
                   <th class="num">Unidades vendidas</th>
+                  <th class="col-participacion">Participación</th>
                   <th class="num">Total recaudado</th>
                 </tr>
               </thead>
@@ -329,6 +343,12 @@
                     </td>
                     <td data-label="Producto" class="celda-titulo">{{ prod.nombre }}</td>
                     <td class="num" data-label="Unidades vendidas">{{ prod.unidades_vendidas }}</td>
+                    <td data-label="Participación" class="celda-participacion">
+                      <div class="participacion">
+                        <div class="barra-medio no-print" aria-hidden="true"><span [style.width.%]="participacion(prod.unidades_vendidas, rp.total_unidades)"></span></div>
+                        <small>{{ participacion(prod.unidades_vendidas, rp.total_unidades) | number: '1.0-0' }}%</small>
+                      </div>
+                    </td>
                     <td class="num" data-label="Total recaudado">{{ prod.total_recaudado | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   </tr>
                 }
@@ -418,6 +438,10 @@
               <span>Promedio de pedidos por día activo:</span>
               <strong>{{ promedioPedidosDia() }} pedidos / día</strong>
             </div>
+            <div class="indicador-fila" data-testid="ticket-promedio-resumen">
+              <span>Ticket promedio por venta:</span>
+              <strong>{{ r.ventas.ticket_promedio | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+            </div>
             <div class="indicador-fila">
               <span>Total facturado en ventas:</span>
               <strong class="verde">{{ r.ventas.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
@@ -429,6 +453,9 @@
           </div>
         </article>
       </section>
+
+      <!-- Ventas por día: el detalle accesible es la tabla "Detalle por día" -->
+      <app-grafico-ventas-dia [dias]="r.por_dia" [destacada]="diaMayorVenta()?.fecha ?? null" data-testid="grafico-dias" />
 
       @if (r.otros_ingresos.cantidad > 0) {
         <p class="nota">

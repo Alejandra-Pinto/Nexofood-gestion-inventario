@@ -151,10 +151,12 @@ export class FiltrosReportes implements OnInit {
     if (!this.validar()) return;
 
     const itemVal = this.idItem();
+    const idItem = itemVal !== '' && itemVal !== undefined ? Number(itemVal) : undefined;
     this.aplicarFiltro.emit({
       desde: this.desde(),
       hasta: this.hasta(),
-      id_item: itemVal !== '' && itemVal !== undefined ? Number(itemVal) : undefined,
+      id_item: idItem,
+      nombre_item: idItem === undefined ? undefined : this.productos().find((p) => p.id_item === idItem)?.nombre,
     });
   }
 }

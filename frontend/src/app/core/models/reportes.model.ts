@@ -83,6 +83,8 @@ export interface FiltrosReporteData {
   desde: string;
   hasta: string;
   id_item?: number;
+  /** Nombre del ítem elegido (para mostrarlo en el criterio impreso / PDF en vez de "#id") */
+  nombre_item?: string;
 }
 
 export const MSJ_SIN_OPERACIONES = 'No se registraron operaciones en el período seleccionado.';

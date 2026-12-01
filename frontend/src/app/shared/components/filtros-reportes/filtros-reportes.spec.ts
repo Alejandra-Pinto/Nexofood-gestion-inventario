@@ -193,4 +193,25 @@ describe('FiltrosReportes (SCRUM-228 / SCRUM-229)', () => {
     expect(el.querySelector('#filtro-dia')).toBeNull();
     expect(el.querySelector('#filtro-mes')).toBeNull();
   });
+
+  it('emite también el nombre del ítem elegido para el criterio impreso y el PDF', () => {
+    fixture.detectChanges();
+    component.cargarProductos();
+    http.expectOne(`${api}/products?tipo=PRODUCTO`).flush(productosMock);
+
+    component.desde.set('2026-11-01');
+    component.hasta.set('2026-11-15');
+    component.idItem.set(2);
+
+    let emitido: FiltrosReporteData | undefined;
+    component.aplicarFiltro.subscribe((data) => (emitido = data));
+    component.aplicar();
+
+    expect(emitido).toEqual({
+      desde: '2026-11-01',
+      hasta: '2026-11-15',
+      id_item: 2,
+      nombre_item: 'Choripán Especial',
+    });
+  });
 });

@@ -54,7 +54,7 @@
       @if (fechaGeneracion()) {
         <span>Generado el: {{ fechaGeneracion() | date: 'dd/MM/yyyy h:mm a' }}</span>
       }
-      <span>Usuario: Administrador</span>
+      <span>Usuario: {{ usuarioImpresion() }}</span>
     </div>
   </div>
 </div>
@@ -66,9 +66,16 @@
       <button type="button" class="btn btn-secundario btn-sm" (click)="cargarReporte()">Reintentar</button>
     </div>
   } @else if (cargando()) {
-    <div class="cargando-wrap card">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Cargando reporte de inventario…</p>
+    <div class="carga" role="status" aria-live="polite" aria-busy="true">
+      <span class="solo-lectores">Cargando reporte de inventario…</span>
+      <div class="carga-metricas" aria-hidden="true">
+        <div class="esqueleto esq-metrica"></div>
+        <div class="esqueleto esq-metrica"></div>
+        <div class="esqueleto esq-metrica"></div>
+        <div class="esqueleto esq-metrica"></div>
+        <div class="esqueleto esq-metrica"></div>
+      </div>
+      <div class="esqueleto esq-tabla" aria-hidden="true"></div>
     </div>
   } @else {
     <!-- Tarjetas de métricas consolidadas -->
@@ -109,6 +116,7 @@
           type="button"
           class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'TODOS'"
+          [attr.aria-pressed]="filtroSeleccionado() === 'TODOS'"
           (click)="cambiarFiltro('TODOS')"
         >
           Todos ({{ resumen()?.total_items ?? 0 }})
@@ -117,6 +125,7 @@
           type="button"
           class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'PRODUCTO'"
+          [attr.aria-pressed]="filtroSeleccionado() === 'PRODUCTO'"
           (click)="cambiarFiltro('PRODUCTO')"
         >
           Productos ({{ resumen()?.total_productos ?? 0 }})
@@ -125,6 +134,7 @@
           type="button"
           class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'INSUMO'"
+          [attr.aria-pressed]="filtroSeleccionado() === 'INSUMO'"
           (click)="cambiarFiltro('INSUMO')"
         >
           Insumos ({{ resumen()?.total_insumos ?? 0 }})
@@ -133,6 +143,7 @@
           type="button"
           class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'BAJO_STOCK'"
+          [attr.aria-pressed]="filtroSeleccionado() === 'BAJO_STOCK'"
           (click)="cambiarFiltro('BAJO_STOCK')"
         >
           Bajo stock ({{ resumen()?.items_bajo_stock ?? 0 }})
@@ -141,6 +152,7 @@
           type="button"
           class="pestana segmento"
           [class.activa]="filtroSeleccionado() === 'AGOTADOS'"
+          [attr.aria-pressed]="filtroSeleccionado() === 'AGOTADOS'"
           (click)="cambiarFiltro('AGOTADOS')"
         >
           Agotados ({{ resumen()?.items_agotados ?? 0 }})
@@ -148,7 +160,7 @@
       </div>
 
       <div class="campo-busqueda">
-        <label for="buscar-inventario" class="visually-hidden">Buscar en inventario</label>
+        <label for="buscar-inventario" class="solo-lectores">Buscar en inventario</label>
         <input
           id="buscar-inventario"
           type="text"
@@ -157,6 +169,19 @@
           (input)="actualizarBusqueda($any($event.target).value)"
         />
       </div>
+
+      <div class="campo-orden">
+        <label for="orden-inventario" class="solo-lectores">Ordenar por</label>
+        <select id="orden-inventario" [value]="orden()" (change)="cambiarOrden($any($event.target).value)">
+          @for (o of opcionesOrden; track o.valor) {
+            <option [value]="o.valor" [selected]="orden() === o.valor">{{ o.texto }}</option>
+          }
+        </select>
+      </div>
+
+      <p class="conteo" aria-live="polite" data-testid="conteo-inventario">
+        Mostrando <strong>{{ itemsFiltrados().length }}</strong> de {{ items().length }} ítems
+      </p>
     </section>
 
     <!-- Tabla consolidada de existencias -->
