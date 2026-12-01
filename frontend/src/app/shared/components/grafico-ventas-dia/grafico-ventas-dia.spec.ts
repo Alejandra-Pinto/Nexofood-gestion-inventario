@@ -117,6 +117,10 @@ describe('GraficoVentasDia', () => {
 
   it('es decorativo para lectores de pantalla (los datos están en la tabla)', () => {
     const { html } = crear([dia(1, 1)]);
-    expect(html.querySelector('ul.barras')?.getAttribute('aria-hidden')).toBe('true');
+    // el contenedor oculta eje, guías y barras; la línea de detalle sí queda visible para lectores
+    const plot = html.querySelector('.plot');
+    expect(plot?.getAttribute('aria-hidden')).toBe('true');
+    expect(plot?.contains(html.querySelector('ul.barras'))).toBe(true);
+    expect(html.querySelector('.detalle')?.closest('[aria-hidden="true"]')).toBeNull();
   });
 });
