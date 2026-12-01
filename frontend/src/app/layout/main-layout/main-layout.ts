@@ -10,7 +10,7 @@ import { AuthService, UsuarioSesion } from '../../core/services/auth.service';
 
 interface OpcionMenu {
   texto: string;
-  ruta?: string;
+  ruta: string;
   icono: string;
   permiso?: PermisoUsuario;
   soloAdmin?: boolean;
@@ -29,11 +29,7 @@ export class MainLayout {
   protected readonly usuario = this.authService.usuarioActual;
 
   private readonly opciones: OpcionMenu[] = [
-    { texto: 'Inicio', icono: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z' },
     { texto: 'Ventas', ruta: '/ventas', permiso: 'ventas', icono: 'M3 4h2l2.4 11h10.2L20 7H6.2M9 20h.01M17 20h.01' },
-    // --- BOTÓN DE PRUEBA SPRINT 2 (El nuestro) ---
-    //{ texto: 'Pedidos (Prueba)', ruta: '/pedidos/1', icono: 'M3 4h2l2.4 11h10.2L20 7H6.2M9 20h.01M17 20h.01' },
-    // ---------------------------------------------
     { texto: 'Productos', ruta: '/productos', permiso: 'productos', icono: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
     { texto: 'Inventario', ruta: '/inventario', permiso: 'inventario', icono: 'M12 3 2 8l10 5 10-5zM2 12.5l10 5 10-5M2 17l10 5 10-5' },
     { texto: 'Historial', ruta: '/historial', soloAdmin: true, icono: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2' }, // HU-5.2
@@ -41,7 +37,6 @@ export class MainLayout {
     { texto: 'Reportes', ruta: '/reportes', soloAdmin: true, permiso: 'reportes', icono: 'M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6' },
     // HU-7.3: "Control financiero" abre el historial (Administrador y Cajero)
     { texto: 'Control financiero', ruta: '/financiero', roles: ['Administrador', 'Cajero'], icono: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9h.01M18 15h.01' },
-    { texto: 'Configuración', soloAdmin: true, icono: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1' },
   ];
 
   protected readonly menu = this.opciones.filter((op) => puedeVer(op, this.usuario()));

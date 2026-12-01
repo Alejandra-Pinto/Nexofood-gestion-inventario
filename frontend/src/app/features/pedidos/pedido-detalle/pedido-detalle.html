@@ -6,10 +6,10 @@
   <div class="pedido-pagina">
     <!-- Barra superior de navegación -->
     <nav class="barra-volver">
-      <a routerLink="/ventas/mesas" class="link-volver">
+      <button type="button" class="link-volver" (click)="volver()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-        Volver a Mis mesas
-      </a>
+        Volver
+      </button>
     </nav>
 
     <!-- Tarjeta Principal del Pedido -->
@@ -292,6 +292,7 @@
                       <input
                         type="text"
                         class="campo-nota"
+                        [attr.aria-label]="'Nota especial para ' + linea.nombre"
                         placeholder="Nota especial (ej. Sin cebolla, término medio…)"
                         [ngModel]="linea.notas_especiales"
                         (ngModelChange)="linea.notas_especiales = $event"
@@ -348,6 +349,7 @@
               <input
                 type="search"
                 class="buscar-input"
+                aria-label="Buscar producto para adicionar"
                 placeholder="Buscar producto por nombre para adicionar…"
                 [ngModel]="busquedaCatalogo()"
                 (ngModelChange)="busquedaCatalogo.set($event)"
@@ -427,7 +429,8 @@
     <!-- Modal de confirmación de reimpresión (Electron / Impresora física) -->
     @if (mostrarConfirmacion()) {
       <div class="ventana-velo alto" (click)="cancelarConfirmacion()">
-        <div class="ventana ventana-confirmar" role="alertdialog" aria-modal="true" aria-labelledby="titulo-reimpresion" (click)="$event.stopPropagation()">
+        <div class="ventana ventana-confirmar" role="alertdialog" aria-modal="true" aria-labelledby="titulo-reimpresion" (click)="$event.stopPropagation()"
+          appDialogo (appDialogoEscape)="!isPrinting() && cancelarConfirmacion()">
           <div class="modal-confirm-header">
             <div class="icono-aviso">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" /><rect x="7" y="14" width="10" height="6" rx="1" /></svg>
@@ -455,7 +458,8 @@
     <!-- ===================================================================== -->
     @if (mostrarModalAnular()) {
       <div class="ventana-velo">
-        <div class="ventana modal-anular" role="dialog" aria-modal="true" aria-labelledby="titulo-anular">
+        <div class="ventana modal-anular" role="dialog" aria-modal="true" aria-labelledby="titulo-anular"
+          appDialogo (appDialogoEscape)="!anulando() && cerrarModalAnulacion()">
           <header class="ventana-encabezado">
             <h3 id="titulo-anular">¿Anular Pedido #{{ p.id_pedido }}?</h3>
             <button type="button" class="ventana-cerrar" aria-label="Cerrar" [disabled]="anulando()" (click)="cerrarModalAnulacion()">×</button>
@@ -499,6 +503,11 @@
         </div>
       </div>
     }
+  </div>
+} @else if (errorCarga()) {
+  <div class="pedido-pagina">
+    <app-error-carga mensaje="No se pudo cargar el pedido." (reintentar)="reintentar()" />
+    <p class="centro"><a routerLink="/ventas/mesas" class="btn btn-secundario">Ir a Mesas</a></p>
   </div>
 } @else {
   <div class="pantalla-cargando">

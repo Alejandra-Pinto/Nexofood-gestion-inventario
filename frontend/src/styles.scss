@@ -10,7 +10,8 @@
   --primario: #6b1f22;          /* vinotinto de la marca */
   --primario-hover: #561819;
   --primario-suave: #f6eaea;
-  --dorado: #c9a227;            /* acento: indicadores y foco, nunca superficies grandes */
+  --dorado: #c9a227;            /* acento y foco sobre fondos oscuros, nunca superficies grandes */
+  --foco: #8a6d12;              /* dorado oscuro: foco sobre fondos claros (3:1 o más) */
   --brasa: #2a0f11;             /* vinotinto casi negro: superficies oscuras */
   --marfil: #f5efe6;            /* texto sobre superficies oscuras */
 
@@ -20,8 +21,8 @@
   --fondo: #f4efe7;             /* fondo de trabajo: marfil cálido. Para volver al gris frío: #eef1f5 */
   --superficie: #ffffff;        /* tarjetas */
   --borde: #e6dfd3;
-  --borde-campo: #c2b9aa;       /* contorno de campos: debe leerse sobre blanco */
-  --borde-hover: #9a9082;       /* contorno de campos al pasar el cursor */
+  --borde-campo: #928875;       /* contorno de campos: 3:1 o más sobre blanco y marfil (WCAG 1.4.11) */
+  --borde-hover: #6b6252;       /* contorno de campos al pasar el cursor */
 
   /* Estados */
   --ok: #15803d;
@@ -39,7 +40,7 @@
   --radio-sm: 10px;
   --sombra-1: 0 1px 2px rgb(27 20 22 / 0.06), 0 1px 1px rgb(27 20 22 / 0.04);
   --sombra-2: 0 10px 24px -10px rgb(42 15 17 / 0.28), 0 2px 6px rgb(42 15 17 / 0.08);
-  --anillo: 0 0 0 3px rgb(201 162 39 / 0.45);        /* foco en botones */
+  --anillo: 0 0 0 2px var(--superficie), 0 0 0 4px var(--foco);   /* foco en botones */
   --anillo-campo: 0 0 0 3px rgb(107 31 34 / 0.16);   /* foco en campos */
   --anillo-error: 0 0 0 3px rgb(185 28 28 / 0.16);
 
@@ -82,7 +83,7 @@ h1, h2 {
 ::selection { background: rgb(201 162 39 / 0.35); }
 
 /* Foco visible por defecto para cualquier elemento interactivo sin estilo propio */
-:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 
 /* Oculto a la vista, disponible para lectores de pantalla */
 .solo-lectores {
@@ -179,7 +180,7 @@ input, select, textarea {
     box-shadow 0.16s var(--ease),
     background-color 0.16s var(--ease);
 }
-input::placeholder, textarea::placeholder { color: #a39a8c; }
+input::placeholder, textarea::placeholder { color: #766d5e; }
 
 /* :where() deja estas reglas con especificidad minima: los componentes pueden sobrescribirlas */
 :where(input:not([type='checkbox']):not([type='radio']), select, textarea):hover:not(:disabled) {

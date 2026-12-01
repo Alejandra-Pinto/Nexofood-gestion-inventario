@@ -37,6 +37,7 @@ import {
   MotivoIngreso,
   Proveedor,
 } from '../../../core/models/movimiento-inventario.model';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 /** Solo números enteros positivos */
 const ENTERO = /^\d+$/;
@@ -283,7 +284,7 @@ export class IngresoForm {
       case 404:
         return mensaje ?? 'El producto o el proveedor seleccionado no existe.';
       case 0:
-        return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+        return MSJ_SIN_CONEXION;
       default:
         return 'No se pudo registrar el ingreso. Intente de nuevo.';
     }

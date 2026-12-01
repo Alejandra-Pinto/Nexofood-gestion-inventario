@@ -80,10 +80,20 @@
   <section class="card lista">
     <div class="lista-encabezado">
       <h2>Egresos del mes</h2>
-      <strong class="total">{{ totalEgresosMes() | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      @if (!cargando() && !errorCarga()) {
+        <strong class="total">{{ totalEgresosMes() | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      }
     </div>
 
-    @if (listaEgresos().length === 0) {
+    @if (cargando()) {
+      <div aria-busy="true" aria-label="Cargando egresos">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="esq-mov esqueleto"></div>
+        }
+      </div>
+    } @else if (errorCarga()) {
+      <app-error-carga mensaje="No se pudieron cargar los egresos." (reintentar)="reintentar()" />
+    } @else if (listaEgresos().length === 0) {
       <div class="vacio">
         <strong>Aún no hay egresos este mes</strong>
         <p>Los gastos que registre aparecerán aquí.</p>

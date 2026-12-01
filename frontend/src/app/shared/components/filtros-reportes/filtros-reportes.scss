@@ -56,3 +56,13 @@
 .error-txt {
   margin: 12px 0 0;
 }
+
+/* Celular: un campo por fila (las dos fechas se mantienen en paralelo si caben) */
+@media (max-width: 640px) {
+  .barra { padding: 16px; }
+  .barra .campo, .acciones { flex: 1 1 100%; min-width: 0; }
+  .barra .campo-fecha { flex: 1 1 140px; }
+  .segmentado { display: flex; }
+  .segmento { flex: 1; padding-inline: 8px; }
+  .acciones .btn { width: 100%; min-height: 48px; }
+}

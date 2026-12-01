@@ -6,11 +6,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToastService } from '../../../core/services/toast.service';
 import { FinanzasService, EgresoFinanciero } from '../../../core/services/finanzas.service';
 import { FinancieroTabs } from '../../../shared/components/financiero-tabs/financiero-tabs';
+import { ErrorCarga } from '../../../shared/components/error-carga/error-carga';
 import { MEDIOS_PAGO } from '../../../core/models/pedido.model';
 @Component({
   selector: 'app-egreso-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FinancieroTabs],
+  imports: [CommonModule, ReactiveFormsModule, FinancieroTabs, ErrorCarga],
   templateUrl: './egreso-form.html',
   styleUrl: './egreso-form.scss'
 })
@@ -25,6 +26,8 @@ export class EgresoFormComponent implements OnInit {
   public isSaving = signal(false);
   public totalEgresosMes = signal<number>(0); 
   public listaEgresos = signal<EgresoFinanciero[]>([]);
+  public cargando = signal(true);
+  public errorCarga = signal(false);
 
   // 3. Catálogos para los selectores
   public categorias = [
@@ -61,17 +64,27 @@ export class EgresoFormComponent implements OnInit {
 
   // Consulta al backend para traer el total y la lista de egresos del mes
   cargarResumen() {
+    this.errorCarga.set(false);
     this.finanzasService.listarEgresos()
       .pipe(takeUntilDestroyed(this.destroyRef)) // Previene fugas de memoria si el usuario sale de la pantalla
       .subscribe({
         next: (res) => {
           this.totalEgresosMes.set(res.total);
           this.listaEgresos.set(res.egresos); // Usamos res.egresos según adaptamos la interfaz
+          this.cargando.set(false);
         },
-        error: (err) => {
-          console.error('Error al cargar el resumen de egresos', err);
+        // Sin este estado la lista vacía y el total en $0 parecerían datos reales
+        error: () => {
+          this.errorCarga.set(true);
+          this.cargando.set(false);
         }
       });
+  }
+
+  /** Desde el aviso de error: vuelve a mostrar el esqueleto mientras responde */
+  reintentar() {
+    this.cargando.set(true);
+    this.cargarResumen();
   }
 
   // Función que se ejecuta al enviar el formulario

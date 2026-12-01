@@ -15,7 +15,7 @@
         }
       </div>
     } @else if (error()) {
-      <div class="alerta alerta-error">⚠ No se pudo cargar la información. Revise que el backend esté corriendo.</div>
+      <app-error-carga mensaje="No se pudieron cargar los usuarios." (reintentar)="reintentar()" />
     } @else if (usuarios().length === 0) {
       <p class="muted centro">No hay usuarios registrados.</p>
     } @else {

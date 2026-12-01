@@ -41,6 +41,10 @@ export class ToastService {
 
   /** duracionMs = 0 -> no se descarta solo */
   mostrar(tipo: TipoToast, mensaje: string, duracionMs: number): number {
+    // Un mismo aviso no se apila: si ya está visible, se reutiliza (evita ráfagas por peticiones paralelas)
+    const repetido = this.toasts().find((t) => t.tipo === tipo && t.mensaje === mensaje);
+    if (repetido) return repetido.id;
+
     const id = this.siguienteId++;
     this.toasts.update((lista) => [...lista, { id, tipo, mensaje, duracionMs }]);
     if (duracionMs > 0) {

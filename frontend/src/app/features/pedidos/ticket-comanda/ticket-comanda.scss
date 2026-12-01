@@ -86,6 +86,11 @@ button {
   font-size: 13px;
 }
 
+.acciones button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .btn-cerrar {
   background: #e5e7eb;
   color: #374151;

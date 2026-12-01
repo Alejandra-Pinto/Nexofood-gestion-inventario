@@ -29,6 +29,7 @@ import {
   descargarReporteResumenPdf,
   descargarReporteVentasPdf,
 } from '../../../core/utils/reporte-pdf.util';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 /** Pestañas del reporte (como en el prototipo de Reportes) */
 type Pestana = 'resumen' | 'ventas' | 'productos' | 'financiero';
@@ -362,7 +363,7 @@ export class Reportes {
   protected mensajeError(e: HttpErrorResponse): string {
     const m = e.error?.message;
     const texto = Array.isArray(m) ? m.join('. ') : m;
-    if (e.status === 0) return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+    if (e.status === 0) return MSJ_SIN_CONEXION;
     if (e.status === 403) return 'Solo el administrador puede consultar los reportes.';
     return texto ?? 'No se pudo generar el reporte. Intente de nuevo.';
   }

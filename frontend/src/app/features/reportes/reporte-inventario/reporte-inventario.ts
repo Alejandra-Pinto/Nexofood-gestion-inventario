@@ -13,6 +13,7 @@ import { ReportesService } from '../../../core/services/reportes.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ItemReporteInventario, ReporteInventarioResultado } from '../../../core/models/reporte.model';
 import { descargarReporteInventarioPdf } from '../../../core/utils/reporte-pdf.util';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 export type FiltroReporte = 'TODOS' | 'PRODUCTO' | 'INSUMO' | 'BAJO_STOCK' | 'AGOTADOS';
 
@@ -165,7 +166,7 @@ export class ReporteInventario {
   private obtenerMensajeError(e: HttpErrorResponse): string {
     if (e.status === 401) return 'Sesión expirada. Inicie sesión nuevamente.';
     if (e.status === 403) return 'No tiene autorización para consultar reportes de inventario.';
-    if (e.status === 0) return 'No hay conexión con el servidor backend.';
+    if (e.status === 0) return MSJ_SIN_CONEXION;
     return e.error?.message || 'Error al obtener el reporte consolidado de existencias.';
   }
 }

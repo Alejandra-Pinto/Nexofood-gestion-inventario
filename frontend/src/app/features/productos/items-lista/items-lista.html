@@ -5,7 +5,7 @@
     <p class="pagina-subtitulo">Registro y consulta de productos e insumos del inventario.</p>
   </div>
   @if (esAdmin() && !mostrarForm()) {
-    <button class="btn btn-primario" (click)="mostrarForm.set(true)">+ Nuevo producto</button>
+    <button type="button" class="btn btn-primario" (click)="mostrarForm.set(true)">+ Nuevo producto</button>
   }
 </header>
 
@@ -53,7 +53,7 @@
       </div>
 
     } @else if (error()) {
-      <div class="alerta alerta-error">⚠ No se pudo cargar la información. Revise que el backend esté corriendo.</div>
+      <app-error-carga mensaje="No se pudieron cargar los productos." (reintentar)="cargar()" />
 
     } @else if (items().length === 0) {
       <!-- Estado vacío (prototipo 21) -->
@@ -64,7 +64,7 @@
         <strong>Aún no hay productos</strong>
         <p>Registra tu primer producto o insumo<br />para empezar a controlar el stock.</p>
         @if (esAdmin() && !mostrarForm()) {
-          <button class="btn btn-primario" (click)="mostrarForm.set(true)">+ Nuevo producto</button>
+          <button type="button" class="btn btn-primario" (click)="mostrarForm.set(true)">+ Nuevo producto</button>
         }
       </div>
 
@@ -92,7 +92,7 @@
       @if (soloAlertas()) {
         <p class="filtro-activo">
           Mostrando solo ítems con stock bajo o agotado.
-          <button class="link" (click)="soloAlertas.set(false)">Quitar filtro</button>
+          <button type="button" class="link" (click)="soloAlertas.set(false)">Quitar filtro</button>
         </p>
       }
       <div class="tabla-wrap">
@@ -137,7 +137,7 @@
               <tr>
                 <td colspan="7" class="centro muted">
                   Sin resultados para el filtro.
-                  <button class="link" (click)="limpiarFiltros()">Limpiar filtros</button>
+                  <button type="button" class="link" (click)="limpiarFiltros()">Limpiar filtros</button>
                 </td>
               </tr>
             }

@@ -10,7 +10,7 @@
  */
 import { ItemImagen } from '../../../shared/components/item-imagen/item-imagen';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -44,6 +44,8 @@ import {
 } from '../../../core/utils/configuracion-linea';
 import { catchError, of } from 'rxjs';
 import { resumirCambios } from '../../../core/utils/cambios-comanda';
+import { DialogoDirective } from '../../../shared/directives/dialogo.directive';
+import { ErrorCarga } from '../../../shared/components/error-carga/error-carga';
 
 /** HU-4.3 · SCRUM-183: estados en los que el pedido ya no admite modificaciones */
 export const ESTADOS_FINALIZADOS: EstadoPedido[] = ['LISTO', 'ENTREGADO', 'PAGADO', 'ANULADO'];
@@ -83,7 +85,7 @@ export interface LineaEdicion {
 @Component({
   selector: 'app-pedido-detalle',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyPipe, DatePipe, RouterLink, TicketComandaComponent, EditarAdicionales, ItemImagen],
+  imports: [CommonModule, FormsModule, CurrencyPipe, DatePipe, RouterLink, TicketComandaComponent, EditarAdicionales, ItemImagen, DialogoDirective, ErrorCarga],
   templateUrl: './pedido-detalle.html',
   styleUrl: './pedido-detalle.scss',
 })
@@ -95,6 +97,8 @@ export class PedidoDetalleComponent implements OnInit {
   private toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private ubicacion = inject(Location);
+  private idSolicitado = 0;
 
   public readonly etiquetaEstado = ETIQUETA_ESTADO;
   public readonly maximo = CANTIDAD_MAXIMA;
@@ -102,6 +106,8 @@ export class PedidoDetalleComponent implements OnInit {
 
   public pedido = signal<Pedido | null>(null);
   public isLoading = signal<boolean>(false);
+  /** Falló la consulta por algo distinto a "no existe": se puede reintentar */
+  public errorCarga = signal<boolean>(false);
   public isPrinting = signal<boolean>(false);
 
   public mostrarTicket = signal<boolean>(false);
@@ -258,6 +264,10 @@ export class PedidoDetalleComponent implements OnInit {
   }
 
   cargarPedido(id: number) {
+    this.idSolicitado = id;
+    // Al pasar a otro pedido no debe quedar en pantalla el anterior si la consulta falla
+    if (this.pedido()?.id_pedido !== id) this.pedido.set(null);
+    this.errorCarga.set(false);
     this.isLoading.set(true);
     this.pedidosService.obtener(id).subscribe({
       next: (data: Pedido) => {
@@ -267,10 +277,21 @@ export class PedidoDetalleComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
+        this.errorCarga.set(err.status !== 404);
         const mensaje = err.error?.message || 'Error al cargar el pedido.';
         this.toastService.error(mensaje);
       },
     });
+  }
+
+  reintentar() {
+    this.cargarPedido(this.idSolicitado);
+  }
+
+  /** Regresa a la pantalla de origen; si se entró directo por la URL, va a Mis mesas */
+  volver() {
+    if (window.history.state?.navigationId > 1) this.ubicacion.back();
+    else this.router.navigate(['/ventas/mesas']);
   }
 
   /**

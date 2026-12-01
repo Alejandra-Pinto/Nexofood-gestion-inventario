@@ -12,6 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PedidosService } from '../../../core/services/pedidos.service';
+import { ErrorCarga } from '../../../shared/components/error-carga/error-carga';
 import { ToastService } from '../../../core/services/toast.service';
 import { AuthService } from '../../../core/services/auth.service';
 import {
@@ -21,10 +22,11 @@ import {
   Pedido,
   ResultadoPago,
 } from '../../../core/models/pedido.model';
+import { MSJ_SESION_EXPIRADA, MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 @Component({
   selector: 'app-cobrar-pedido',
-  imports: [CurrencyPipe, DatePipe, TitleCasePipe, RouterLink, RouterLinkActive],
+  imports: [CurrencyPipe, DatePipe, TitleCasePipe, RouterLink, RouterLinkActive, ErrorCarga],
   templateUrl: './cobrar-pedido.html',
   styleUrl: './cobrar-pedido.scss',
 })
@@ -152,9 +154,9 @@ export class CobrarPedido {
         if (e.status === 409) this.cargar(); // ya estaba pagado: se refresca la lista
         this.errorGeneral.set(
           e.status === 0
-            ? 'No hay conexión con el servidor. ¿Está corriendo el backend?'
+            ? MSJ_SIN_CONEXION
             : e.status === 401
-              ? 'Sesión expirada. Vuelva a iniciar sesión.'
+              ? MSJ_SESION_EXPIRADA
               : e.status === 403
                 ? 'Solo el cajero o el administrador pueden registrar pagos.'
                 : (texto ?? 'No se pudo registrar el pago. Intente de nuevo.'),

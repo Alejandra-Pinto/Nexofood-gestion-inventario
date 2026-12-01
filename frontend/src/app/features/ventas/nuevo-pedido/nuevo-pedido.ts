@@ -63,6 +63,7 @@ import {
 } from '../../../core/utils/configuracion-linea';
 import { TicketComandaComponent } from '../../pedidos/ticket-comanda/ticket-comanda';
 import { AlertaStock } from '../../../shared/components/alerta-stock/alerta-stock';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 interface Seccion {
   categoria: Categoria;
@@ -771,7 +772,7 @@ export class NuevoPedido {
       case 403:
         return 'No tiene permisos para registrar pedidos.';
       case 0:
-        return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+        return MSJ_SIN_CONEXION;
       default:
         return 'No se pudo registrar el pedido. Intente de nuevo.';
     }

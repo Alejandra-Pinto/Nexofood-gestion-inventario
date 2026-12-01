@@ -23,6 +23,7 @@ import { ItemInventario } from '../../../core/models/item-inventario.model';
 import { EstadoPedido, ETIQUETA_ESTADO } from '../../../core/models/pedido.model';
 import { FiltrosHistorial, PedidoHistorial, ResultadoHistorial } from '../../../core/models/historial.model';
 import { descargarHistorialPedidosPdf } from '../../../core/utils/reporte-pdf.util';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 /** Filtrar por un día o por un rango de fechas */
 type ModoFecha = 'fecha' | 'rango';
@@ -216,7 +217,7 @@ function mensajeDeError(e: HttpErrorResponse): string {
     case 403:
       return 'No tiene permisos suficientes para consultar el historial.';
     case 0:
-      return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+      return MSJ_SIN_CONEXION;
     default:
       return 'No se pudo consultar el historial. Intente de nuevo.';
   }

@@ -25,7 +25,7 @@
         }
       </div>
     } @else if (errorCarga()) {
-      <div class="alerta alerta-error">⚠ No se pudieron cargar los pedidos. Revise que el backend esté corriendo.</div>
+      <app-error-carga mensaje="No se pudieron cargar los pedidos." (reintentar)="cargar()" />
     } @else if (pedidos().length === 0) {
       <div class="vacio">
         <span class="vacio-icono" aria-hidden="true">

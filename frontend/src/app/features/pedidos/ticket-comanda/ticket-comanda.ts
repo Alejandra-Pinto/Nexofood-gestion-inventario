@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DetallePedido, Pedido } from '../../../core/models/pedido.model';
 import { lineasCocina } from '../../../core/utils/configuracion-linea';
+import { DialogoDirective } from '../../../shared/directives/dialogo.directive';
 
 export interface ItemTicketAdicional {
   cantidad: number;
@@ -13,7 +14,7 @@ export interface ItemTicketAdicional {
 @Component({
   selector: 'app-ticket-comanda',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DialogoDirective],
   templateUrl: './ticket-comanda.html',
   styleUrl: './ticket-comanda.scss'
 })

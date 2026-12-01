@@ -1,7 +1,7 @@
 <!-- Editar adicionales y formato de una línea existente del pedido -->
 <div class="ventana-velo" (click)="cerrar.emit()">
   <div class="ventana ventana-ancha" role="dialog" aria-modal="true" aria-labelledby="titulo-adicionales"
-    (click)="$event.stopPropagation()">
+    (click)="$event.stopPropagation()" appDialogo (appDialogoEscape)="cerrar.emit()">
     <header class="ventana-encabezado">
       <div>
         <h3 id="titulo-adicionales">Adicionales y formato</h3>

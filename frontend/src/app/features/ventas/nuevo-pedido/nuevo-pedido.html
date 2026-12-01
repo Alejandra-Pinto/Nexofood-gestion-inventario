@@ -21,7 +21,7 @@
         </div>
       } @else if (errorCarga()) {
         <div class="alerta alerta-error">
-          ⚠ No se pudieron cargar los productos. Revise que el backend esté corriendo.
+          ⚠ No se pudieron cargar los productos. Revise su conexión e intente de nuevo.
           <button type="button" class="btn btn-secundario btn-sm" (click)="cargar()">Reintentar</button>
         </div>
       } @else if (pedidoActivo(); as p) {

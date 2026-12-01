@@ -16,6 +16,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { HttpErrorResponse } from '@angular/common/http';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { CrearItem, ItemInventario, TipoItem } from '../../../core/models/item-inventario.model';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 /** Validador propio: rechaza textos que solo tienen espacios ("   ") */
 const noSoloEspacios = (c: AbstractControl): ValidationErrors | null =>
@@ -141,7 +142,7 @@ export class ItemForm {
       // Errores de validación del backend (puede venir una lista de mensajes)
       this.errorGeneral.set(Array.isArray(mensaje) ? mensaje.join('. ') : (mensaje ?? 'Datos inválidos'));
     } else if (e.status === 0) {
-      this.errorGeneral.set('No hay conexión con el servidor. ¿Está corriendo el backend?');
+      this.errorGeneral.set(MSJ_SIN_CONEXION);
     } else {
       this.errorGeneral.set('No se pudo registrar el ítem. Intente de nuevo.');
     }

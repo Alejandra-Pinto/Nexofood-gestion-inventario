@@ -105,6 +105,34 @@ describe('PedidoDetalleComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('Errores al cargar', () => {
+    const fallar = async (status: number) => {
+      component.cargarPedido(24);
+      httpMock.expectOne(`${api}/orders/24`).flush({ message: 'Error' }, { status, statusText: 'Error' });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it('ante un fallo del servidor ofrece reintentar y recupera el pedido', async () => {
+      await fallar(500);
+      expect(texto()).not.toContain('No se encontró el pedido');
+
+      ($('app-error-carga button') as HTMLButtonElement).click();
+      httpMock.expectOne(`${api}/orders/24`).flush(pedido());
+      httpMock.expectOne(`${api}/kitchen/pedidos/24/comandas`).flush(resumen());
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(texto()).toContain('Pedido #24');
+    });
+
+    it('si el pedido no existe lo dice y no ofrece reintentar', async () => {
+      await fallar(404);
+      expect(texto()).toContain('No se encontró el pedido');
+      expect($('app-error-carga')).toBeNull();
+    });
+  });
+
   describe('HU-4.3 · aviso "Pedido modificado"', () => {
     it('muestra qué cambió, a qué hora y pide reimprimir la comanda', async () => {
       await cargar();
