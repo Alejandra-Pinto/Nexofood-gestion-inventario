@@ -97,7 +97,10 @@ describe('Reportes · resumen por período', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.removeItem('usuario');
+  });
 
   it('muestra pedidos, ventas acumuladas, anulados y el detalle por día', async () => {
     const { html } = await crear(resumen());
@@ -258,5 +261,27 @@ describe('Reportes · resumen por período', () => {
     expect(req.request.params.get('hasta')).toBe('2026-11-10');
     expect(req.request.params.get('id_item')).toBe('10');
     req.flush(reporteProductos());
+  });
+
+  it('Cajero: solo ve las pestañas Ventas e Inventario y carga directamente Ventas', async () => {
+    localStorage.setItem(
+      'usuario',
+      JSON.stringify({ nombre: 'Juan Cajero', rol: 'Cajero', permisos: ['ventas', 'productos', 'reportes'] }),
+    );
+    const fixture = TestBed.createComponent(Reportes);
+    http.expectNone((x) => x.url === urlResumen);
+    const req = http.expectOne((x) => x.url === urlVentas);
+    req.flush(reporteVentas());
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const html = fixture.nativeElement as HTMLElement;
+    const tabs = Array.from(html.querySelectorAll('nav.tabs .tab')).map((t) => t.textContent?.trim());
+    expect(tabs).toEqual(['Ventas', 'Inventario']);
+
+    // Intentar cambiar a una pestaña exclusiva de Administrador no dispara peticiones
+    (fixture.componentInstance as any).cambiarPestana('financiero');
+    http.expectNone((x) => x.url.endsWith('/financiero'));
+    expect((fixture.componentInstance as any).pestana()).toBe('ventas');
   });
 });

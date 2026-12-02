@@ -27,6 +27,8 @@ class JwtAuthSimulado implements CanActivate {
     const authHeader = req.headers['authorization'] || '';
     if (authHeader.includes('token-mesero')) {
       req.user = { id_usuario: 3, rol: RolUsuario.MESERO, nombre_completo: 'Mesero' };
+    } else if (authHeader.includes('token-cajero')) {
+      req.user = { id_usuario: 2, rol: RolUsuario.CAJERO, nombre_completo: 'Cajero' };
     } else {
       req.user = { id_usuario: 1, rol: RolUsuario.ADMINISTRADOR, nombre_completo: 'Admin' };
     }
@@ -171,6 +173,17 @@ describe('E2E Sistema · Flujo de Inventario, Ingresos, Salidas y Reportes (HU-2
     expect(res.body.items).toHaveLength(1);
     expect(res.body.items[0].nombre).toBe('Chorizo de Res');
     expect(res.body.items[0].cantidad_stock).toBe(stockActual);
+    expect(res.body.resumen.total_items).toBe(1);
+  });
+
+  it('Paso 5: Cajero también puede consultar el reporte completo de inventario (HU-6.1)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/queries-reports/reportes/inventario')
+      .set('Authorization', 'Bearer token-cajero')
+      .expect(200);
+
+    expect(res.body).toHaveProperty('items');
+    expect(res.body.items).toHaveLength(1);
     expect(res.body.resumen.total_items).toBe(1);
   });
 });

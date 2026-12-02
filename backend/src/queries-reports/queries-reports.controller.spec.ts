@@ -35,8 +35,13 @@ describe('QueriesReportsController', () => {
     expect(service.reporteInventario).toHaveBeenCalled();
   });
 
-  it('solo el Administrador puede consultar el historial y reportes', () => {
+  it('el historial sigue siendo exclusivo del Administrador y el reporte de inventario permite Cajero', () => {
     expect(Reflect.getMetadata(ROLES_KEY, QueriesReportsController)).toEqual([RolUsuario.ADMINISTRADOR]);
+    expect(Reflect.getMetadata(ROLES_KEY, QueriesReportsController.prototype.historial)).toBeUndefined();
+    expect(Reflect.getMetadata(ROLES_KEY, QueriesReportsController.prototype.reporteInventario)).toEqual([
+      RolUsuario.ADMINISTRADOR,
+      RolUsuario.CAJERO,
+    ]);
   });
 
   // El ValidationPipe global (main.ts) convierte y valida los query params

@@ -1,4 +1,4 @@
-/** Controlador: ReportesController - Endpoints (solo Administrador) */
+/** Controlador: ReportesController - Endpoints (Administrador; ventas también Cajero) */
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ReportesService } from './reportes.service';
 import { ReporteProductosMasVendidos, ReporteVentas, ResumenPeriodo } from './reportes';
@@ -24,6 +24,7 @@ export class ReportesController {
 
   /** HU-6.2 · 200 con las ventas finalizadas del período (sin_ventas = true si no hubo) · 400 período inválido */
   @Get('ventas')
+  @Roles(RolUsuario.ADMINISTRADOR, RolUsuario.CAJERO)
   ventas(@Query() f: FiltrosPeriodoDto): Promise<ReporteVentas> {
     return f.id_item
       ? this.reportes.ventas(f.desde, f.hasta, f.id_item)

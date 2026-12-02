@@ -2,10 +2,10 @@
  * Controlador: QueriesReportsController
  * ------------------------------------------------------------------
  * Endpoints:
- *   GET /queries-reports/historial            -> HU-5.1 y HU-5.2 historial de pedidos y ventas
- *   GET /queries-reports/reportes/inventario  -> HU-6.1 reporte consolidado de inventario
+ *   GET /queries-reports/historial            -> HU-5.1 y HU-5.2 historial de pedidos y ventas (solo Administrador)
+ *   GET /queries-reports/reportes/inventario  -> HU-6.1 reporte consolidado de inventario (Administrador y Cajero)
  *
- * Solo el Administrador tiene acceso: los demás roles reciben 403.
+ * Los demás roles reciben 403.
  */
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { QueriesReportsService, ReporteInventarioResultado, ResultadoHistorial } from './queries-reports.service';
@@ -27,6 +27,7 @@ export class QueriesReportsController {
   }
 
   @Get('reportes/inventario')
+  @Roles(RolUsuario.ADMINISTRADOR, RolUsuario.CAJERO)
   reporteInventario(): Promise<ReporteInventarioResultado> {
     return this.service.reporteInventario();
   }

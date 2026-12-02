@@ -132,7 +132,7 @@ export const routes: Routes = [
       {
         path: 'reportes/inventario',
         title: 'Reporte de inventario',
-        canActivate: [adminGuard],
+        canActivate: [rolGuard(['Administrador', 'Cajero'])],
         loadComponent: () =>
           import('./features/reportes/reporte-inventario/reporte-inventario').then(
             (m) => m.ReporteInventario,
@@ -141,7 +141,7 @@ export const routes: Routes = [
       {
         path: 'reportes',
         title: 'Reportes',
-        canActivate: [adminGuard],
+        canActivate: [rolGuard(['Administrador', 'Cajero'])],
         loadComponent: () =>
           import('./features/reportes/reportes/reportes').then((m) => m.Reportes),
       },

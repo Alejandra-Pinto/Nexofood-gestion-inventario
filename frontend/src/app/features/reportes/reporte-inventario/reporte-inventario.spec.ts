@@ -90,6 +90,7 @@ describe('ReporteInventario (HU-6.1 y HU-6.6)', () => {
 
   afterEach(() => {
     http.verify();
+    localStorage.removeItem('usuario');
   });
 
   const inicializar = async (respuesta = datosPrueba) => {
@@ -289,5 +290,15 @@ describe('ReporteInventario (HU-6.1 y HU-6.6)', () => {
     expect(alerta).not.toBeNull();
     expect(alerta.textContent).toContain(MSJ_ERROR_SERVIDOR);
     expect(alerta.textContent).not.toContain('Error interno');
+  });
+
+  it('Cajero: puede consultar el reporte de inventario y solo ve las pestañas Ventas e Inventario', async () => {
+    localStorage.setItem(
+      'usuario',
+      JSON.stringify({ nombre: 'Juan Cajero', rol: 'Cajero', permisos: ['ventas', 'productos', 'reportes'] }),
+    );
+    const { html } = await inicializar();
+    const tabs = Array.from(html.querySelectorAll('nav.tabs .tab')).map((t) => t.textContent?.trim());
+    expect(tabs).toEqual(['Ventas', 'Inventario']);
   });
 });

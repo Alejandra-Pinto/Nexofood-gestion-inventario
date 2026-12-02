@@ -24,6 +24,21 @@ describe('MainLayout', () => {
     expect(html.querySelector('.menu')?.textContent).toContain('Ventas');
     expect(html.querySelector('.menu')?.textContent).not.toContain('Productos');
     expect(html.querySelector('.menu')?.textContent).not.toContain('Usuarios');
+    expect(html.querySelector('.menu')?.textContent).not.toContain('Reportes');
+  });
+
+  it('HU-6.1 / HU-6.2: el Cajero ve Reportes en el menú lateral aunque no tenga Historial ni Usuarios', async () => {
+    localStorage.setItem(
+      'usuario',
+      JSON.stringify({ nombre: 'Carlos Cajero', rol: 'Cajero', permisos: ['ventas', 'productos', 'reportes'] }),
+    );
+    const fixture = TestBed.createComponent(MainLayout);
+    await fixture.whenStable();
+    const menuTexto = fixture.nativeElement.querySelector('.menu')?.textContent ?? '';
+    expect(menuTexto).toContain('Reportes');
+    expect(menuTexto).toContain('Control financiero');
+    expect(menuTexto).not.toContain('Historial');
+    expect(menuTexto).not.toContain('Usuarios');
   });
 
   it('muestra el nombre del negocio y la opción Productos', async () => {

@@ -2,7 +2,7 @@
 <header class="encabezado pagina-cabecera no-print">
   <div>
     <h1>Reportes y estadísticas</h1>
-    <p class="pagina-subtitulo">Resumen de pedidos, ventas y anulaciones del período seleccionado.</p>
+    <p class="pagina-subtitulo">{{ esAdmin() ? 'Resumen de pedidos, ventas y anulaciones del período seleccionado.' : 'Consulta de ventas finalizadas y existencias de inventario.' }}</p>
   </div>
   <div class="acciones-reporte pagina-acciones">
     <button
@@ -68,11 +68,17 @@
 
 <!-- Pestañas del reporte -->
 <nav class="tabs segmentado no-print" aria-label="Tipo de reporte">
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'resumen'" [attr.aria-current]="pestana() === 'resumen' ? 'page' : null" (click)="cambiarPestana('resumen')">Resumen del período</button>
+  @if (esAdmin()) {
+    <button type="button" class="tab segmento" [class.activa]="pestana() === 'resumen'" [attr.aria-current]="pestana() === 'resumen' ? 'page' : null" (click)="cambiarPestana('resumen')">Resumen del período</button>
+  }
   <button type="button" class="tab segmento" [class.activa]="pestana() === 'ventas'" [attr.aria-current]="pestana() === 'ventas' ? 'page' : null" (click)="cambiarPestana('ventas')">Ventas</button>
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'productos'" [attr.aria-current]="pestana() === 'productos' ? 'page' : null" (click)="cambiarPestana('productos')">Productos más vendidos</button>
+  @if (esAdmin()) {
+    <button type="button" class="tab segmento" [class.activa]="pestana() === 'productos'" [attr.aria-current]="pestana() === 'productos' ? 'page' : null" (click)="cambiarPestana('productos')">Productos más vendidos</button>
+  }
   <a class="tab segmento" routerLink="/reportes/inventario">Inventario</a>
-  <button type="button" class="tab segmento" [class.activa]="pestana() === 'financiero'" [attr.aria-current]="pestana() === 'financiero' ? 'page' : null" (click)="cambiarPestana('financiero')">Financiero</button>
+  @if (esAdmin()) {
+    <button type="button" class="tab segmento" [class.activa]="pestana() === 'financiero'" [attr.aria-current]="pestana() === 'financiero' ? 'page' : null" (click)="cambiarPestana('financiero')">Financiero</button>
+  }
 </nav>
 
 <div class="pagina pagina-cuerpo">
