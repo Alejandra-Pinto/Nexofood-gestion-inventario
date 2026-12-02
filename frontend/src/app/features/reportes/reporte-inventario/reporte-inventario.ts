@@ -3,7 +3,7 @@
  * HU-6.1 · Generar reporte de inventario consolidado
  * HU-6.6 · Descargar y/o imprimir reportes
  *
- * Exclusivo para rol Administrador (protegido por adminGuard en rutas).
+ * Disponible para Administrador y Cajero (protegido por rolGuard en rutas).
  */
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -55,6 +55,11 @@ export class ReporteInventario implements OnDestroy {
 
   /** Quién genera el reporte (membrete de impresión) */
   protected readonly usuarioImpresion = computed(() => this.auth.usuarioActual()?.nombre ?? '—');
+  /** Solo el Administrador ve todos los reportes; el Cajero únicamente consulta Ventas e Inventario */
+  protected readonly esAdmin = computed(() => {
+    const rol = this.auth.usuarioActual()?.rol;
+    return !rol || rol === 'Administrador';
+  });
   protected readonly opcionesOrden = OPCIONES_ORDEN;
 
   // Estados de carga y datos

@@ -61,6 +61,11 @@ export class Reportes implements OnDestroy {
 
   /** Quién genera el reporte (membrete de impresión) */
   protected readonly usuarioImpresion = computed(() => this.auth.usuarioActual()?.nombre ?? '—');
+  /** Solo el Administrador ve todos los reportes; el Cajero únicamente consulta Ventas e Inventario */
+  protected readonly esAdmin = computed(() => {
+    const rol = this.auth.usuarioActual()?.rol;
+    return !rol || rol === 'Administrador';
+  });
   protected readonly msjSinOperaciones = MSJ_SIN_OPERACIONES;
   protected readonly msjSinVentas = MSJ_SIN_VENTAS;
   protected readonly msjSinProductosVendidos = MSJ_SIN_PRODUCTOS_VENDIDOS;
@@ -179,7 +184,9 @@ export class Reportes implements OnDestroy {
 
   constructor() {
     const tabParam = this.route.snapshot.queryParamMap.get('tab');
-    if (tabParam === 'ventas') {
+    if (!this.esAdmin()) {
+      this.pestana.set('ventas');
+    } else if (tabParam === 'ventas') {
       this.pestana.set('ventas');
     } else if (tabParam === 'productos') {
       this.pestana.set('productos');
@@ -190,6 +197,7 @@ export class Reportes implements OnDestroy {
   }
 
   protected cambiarPestana(p: Pestana): void {
+    if (!this.esAdmin() && p !== 'ventas') return;
     if (this.pestana() === p) return;
     this.pestana.set(p);
     // La pestaña queda en la URL (?tab=): sobrevive a F5 y se puede compartir el enlace
@@ -370,7 +378,7 @@ export class Reportes implements OnDestroy {
 
   protected mensajeError(e: HttpErrorResponse): string {
     if (e.status === 0) return MSJ_SIN_CONEXION;
-    if (e.status === 403) return 'Solo el administrador puede consultar los reportes.';
+    if (e.status === 403) return 'No tiene autorización para consultar este reporte.';
     if (e.status >= 500) return MSJ_ERROR_SERVIDOR;
     return textoDelServidor(e) ?? 'No se pudo generar el reporte. Intente de nuevo.';
   }
