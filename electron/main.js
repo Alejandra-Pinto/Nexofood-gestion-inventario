@@ -13,7 +13,7 @@
  *  - Impresión silenciosa y desacoplada de la impresora térmica.
  */
 
-const { app, BrowserWindow, Menu, Tray, ipcMain, Notification, safeStorage, nativeImage } = require('electron');
+const { app, BrowserWindow, Menu, Tray, ipcMain, Notification, safeStorage, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -26,11 +26,89 @@ try {
   // Ignorar si ya fue inicializado
 }
 
+// ─── Registro local (útil en versión instalada sin terminal) ────────
+function obtenerRutaLog() {
+  return path.join(app.getPath('userData'), 'printer.log');
+}
+
+function inicializarLogArchivo() {
+  const rutaLog = obtenerRutaLog();
+  try {
+    fs.mkdirSync(path.dirname(rutaLog), { recursive: true });
+    if (fs.existsSync(rutaLog) && fs.statSync(rutaLog).size > 1024 * 1024) {
+      fs.writeFileSync(rutaLog, '');
+    }
+  } catch (_) {
+    return;
+  }
+
+  const escribir = (nivel, args) => {
+    try {
+      const linea = `[${new Date().toISOString()}] [${nivel}] ${args
+        .map((a) => (typeof a === 'string' ? a : JSON.stringify(a)))
+        .join(' ')}\n`;
+      fs.appendFileSync(rutaLog, linea, 'utf-8');
+    } catch (_) {
+      // No interrumpir el agente si falla escritura en disco
+    }
+  };
+
+  const origLog = console.log.bind(console);
+  const origWarn = console.warn.bind(console);
+  const origError = console.error.bind(console);
+  console.log = (...args) => { origLog(...args); escribir('INFO', args); };
+  console.warn = (...args) => { origWarn(...args); escribir('WARN', args); };
+  console.error = (...args) => { origError(...args); escribir('ERROR', args); };
+}
+
+inicializarLogArchivo();
+
+// ─── Bloqueo de instancia única (evita comandas duplicadas) ─────────
+const ES_TEST_PRINT = process.argv.includes('--test-print');
+if (!ES_TEST_PRINT) {
+  const gotTheLock = app.requestSingleInstanceLock();
+  if (!gotTheLock) {
+    app.quit();
+    process.exit(0);
+  }
+}
+
+// ─── Rutas compatibles con desarrollo y paquete empaquetado (.exe) ──
+function obtenerRutaIcono() {
+  if (app.isPackaged) {
+    const externo = path.join(process.resourcesPath, 'tray-icon.ico');
+    if (fs.existsSync(externo)) return externo;
+  }
+  return path.join(__dirname, 'tray-icon.ico');
+}
+
+function obtenerRutaConfig() {
+  if (!app.isPackaged) {
+    return path.join(__dirname, 'config.json');
+  }
+
+  const configUsuario = path.join(app.getPath('userData'), 'config.json');
+  const configPlantilla = path.join(process.resourcesPath, 'config.json');
+
+  if (!fs.existsSync(configUsuario)) {
+    try {
+      fs.mkdirSync(path.dirname(configUsuario), { recursive: true });
+      if (fs.existsSync(configPlantilla)) {
+        fs.copyFileSync(configPlantilla, configUsuario);
+      }
+    } catch (err) {
+      console.warn('[WARN] No se pudo inicializar config.json en AppData:', err.message);
+      return configPlantilla;
+    }
+  }
+  return configUsuario;
+}
+
 // ─── Cargar configuración ───────────────────────────────────────────
-const CONFIG_PATH = path.join(__dirname, 'config.json');
+const CONFIG_PATH = obtenerRutaConfig();
 let config = {
-  URL_BACKEND: 'http://localhost:3000',
-  NOMBRE_IMPRESORA: '',
+  URL_BACKEND: 'https://nexofood-backend.onrender.com',
+  NOMBRE_IMPRESORA: 'SAT SAT38TUSE',
   ANCHO_TICKET: '72mm',
   INTERVALO_POLLING_MS: 4000,
 };
@@ -44,7 +122,9 @@ try {
 }
 
 // Variables de entorno tienen precedencia; si no, archivo de configuración
-const API_URL = (process.env.URL_BACKEND || config.URL_BACKEND || 'http://localhost:3000').trim();
+const API_URL = (process.env.URL_BACKEND || config.URL_BACKEND || 'https://nexofood-backend.onrender.com')
+  .trim()
+  .replace(/\/+$/, '');
 const PRINTER_NAME = (process.env.NOMBRE_IMPRESORA !== undefined ? process.env.NOMBRE_IMPRESORA : config.NOMBRE_IMPRESORA || '').trim();
 const TICKET_WIDTH = (process.env.ANCHO_TICKET || config.ANCHO_TICKET || '72mm').trim();
 const POLL_INTERVAL = Number(process.env.INTERVALO_POLLING_MS) || config.INTERVALO_POLLING_MS || 4000;
@@ -129,7 +209,7 @@ function notificar(titulo, cuerpo) {
       new Notification({
         title: titulo,
         body: cuerpo,
-        icon: path.join(__dirname, 'tray-icon.ico'),
+        icon: obtenerRutaIcono(),
       }).show();
     }
   } catch (err) {
@@ -186,6 +266,19 @@ function actualizarTray() {
     },
     { type: 'separator' },
     {
+      label: '⚙️ Abrir configuración (config.json)',
+      click: () => {
+        shell.openPath(CONFIG_PATH);
+      },
+    },
+    {
+      label: '📄 Ver registro (printer.log)',
+      click: () => {
+        shell.openPath(obtenerRutaLog());
+      },
+    },
+    { type: 'separator' },
+    {
       label: '🚪 Salir del agente',
       click: () => {
         app.isQuitting = true;
@@ -198,7 +291,7 @@ function actualizarTray() {
 }
 
 function crearTray() {
-  const iconoRuta = path.join(__dirname, 'tray-icon.ico');
+  const iconoRuta = obtenerRutaIcono();
   const icono = fs.existsSync(iconoRuta)
     ? nativeImage.createFromPath(iconoRuta)
     : nativeImage.createEmpty();
@@ -583,7 +676,7 @@ function mostrarVentanaLogin() {
     maximizable: false,
     minimizable: true,
     title: 'NexoFood — Agente de Impresión',
-    icon: path.join(__dirname, 'tray-icon.ico'),
+    icon: obtenerRutaIcono(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -622,18 +715,26 @@ ipcMain.handle('login', async (_event, { credencial, password }) => {
 });
 
 // ─── Ciclo de Vida de Electron ──────────────────────────────────────
-app.whenReady().then(async () => {
-  try {
-    app.setLoginItemSettings({
-      openAtLogin: true,
-      name: 'NexoFood Printer',
-    });
-  } catch (err) {
-    console.warn('[WARN] No se pudo configurar auto-inicio:', err.message);
+app.on('second-instance', () => {
+  if (loginWindow) {
+    if (loginWindow.isMinimized()) loginWindow.restore();
+    loginWindow.focus();
+  } else {
+    notificar('NexoFood Printer', `El agente ya está activo en la bandeja del sistema (${estadoConexion}).`);
   }
+});
 
-  // Crear el ícono junto al reloj de Windows
-  crearTray();
+app.whenReady().then(async () => {
+  if (app.isPackaged && !ES_TEST_PRINT) {
+    try {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        name: 'NexoFood Printer',
+      });
+    } catch (err) {
+      console.warn('[WARN] No se pudo configurar auto-inicio:', err.message);
+    }
+  }
 
   printWindow = new BrowserWindow({
     show: false,
@@ -644,8 +745,7 @@ app.whenReady().then(async () => {
     },
   });
 
-  const esTestPrint = process.argv.includes('--test-print');
-  if (esTestPrint) {
+  if (ES_TEST_PRINT) {
     console.log('══════════════════════════════════════════════════');
     console.log('  NexoFood Printer — Ejecutando comanda de prueba');
     console.log(`  Impresora configurada: ${PRINTER_NAME || '(predeterminada del sistema)'}`);
@@ -662,6 +762,9 @@ app.whenReady().then(async () => {
     return;
   }
 
+  // Crear el ícono junto al reloj de Windows
+  crearTray();
+
   const credsGuardadas = leerCredencialesSeguras();
   if (credsGuardadas) {
     try {
@@ -675,8 +778,8 @@ app.whenReady().then(async () => {
       return;
     } catch (err) {
       console.error('[AUTH] Error en auto-login:', err.message);
-      if (err.esErrorRed) {
-        console.warn('[AUTH] Servidor aún no disponible. Iniciando agente en segundo plano...');
+      if (err.esErrorRed || (err.status && err.status >= 500)) {
+        console.warn('[AUTH] Servidor aún no disponible (red o reinicio en Render). Iniciando agente en segundo plano...');
         estadoConexion = 'Esperando servidor';
         actualizarTray();
         iniciarAgenteImpresion();

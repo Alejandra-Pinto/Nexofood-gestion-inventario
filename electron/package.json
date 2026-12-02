@@ -2,13 +2,70 @@
   "name": "nexofood-printer",
   "version": "1.0.0",
   "description": "Agente de impresión silenciosa de comandas para Chori Company (NexoFood)",
+  "author": "CORVSOFT - NexoFood",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test-print": "electron . --test-print"
+    "test-print": "electron . --test-print",
+    "build:win": "electron-builder --win nsis"
   },
-  "dependencies": {
-    "electron": "^33.0.0"
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nexofood.printer",
+    "productName": "NexoFood Printer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "login.html",
+      "tray-icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "config.json",
+        "to": "config.json"
+      },
+      {
+        "from": "tray-icon.ico",
+        "to": "tray-icon.ico"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "tray-icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "NexoFood-Printer-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NexoFood Printer",
+      "runAfterFinish": true,
+      "installerIcon": "tray-icon.ico",
+      "uninstallerIcon": "tray-icon.ico",
+      "installerHeaderIcon": "tray-icon.ico",
+      "include": "installer.nsh",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082"
+    }
   }
 }
 
