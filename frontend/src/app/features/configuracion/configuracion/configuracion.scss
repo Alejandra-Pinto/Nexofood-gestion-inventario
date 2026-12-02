@@ -1,0 +1,105 @@
+.pestanas-config { padding: 16px 32px 0; }
+
+.config-card { padding: 22px 24px; min-width: 0; }
+.config-card h2 { font-size: 1.1rem; margin: 0; }
+.config-desc { display: block; margin: 4px 0 18px; }
+
+.config-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.config-fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 16px;
+}
+
+.config-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* Vista previa del encabezado de la comanda */
+.ticket-vista { display: flex; flex-direction: column; gap: 10px; }
+.ticket-papel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: #fff;
+  border: 1px dashed var(--borde);
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  text-align: center;
+  color: #111;
+
+  strong { font-size: 0.95rem; }
+  small { font-size: 0.72rem; color: #444; }
+  hr { width: 100%; border: 0; border-top: 1px dashed #999; margin: 6px 0; }
+  div { display: flex; justify-content: space-between; text-align: left; }
+}
+
+/* Mesas */
+.mesas-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+
+  input { width: 90px; text-align: center; font-size: 1.1rem; font-weight: 700; }
+  .btn { width: 44px; padding: 10px 0; font-size: 1.2rem; }
+}
+
+.mesas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.mesa {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--fondo);
+  font-weight: 700;
+
+  &.nueva { border-style: dashed; border-color: var(--dorado); background: #fbf3dc; color: #8a5a00; }
+}
+
+/* Categorías y proveedores */
+.agregar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  input { flex: 1; min-width: 0; }
+  .btn { white-space: nowrap; }
+}
+
+.acciones-col { text-align: right; }
+.acciones { text-align: right; white-space: nowrap; }
+.acciones .btn + .btn { margin-left: 6px; }
+.confirmar { margin-right: 8px; font-weight: 600; color: var(--error); }
+.input-fila { padding: 7px 10px; }
+tr.inactivo td { color: var(--muted); }
+
+.btn-peligro { background: var(--error); color: #fff; }
+
+.alerta { margin-bottom: 14px; }
+.esq-config { height: 220px; border-radius: 12px; }
+
+@media (max-width: 900px) {
+  .config-columnas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .pestanas-config { padding: 12px 16px 0; }
+  .pestanas-config .segmentado { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .pestanas-config .segmento { white-space: nowrap; }
+  .config-card { padding: 18px 16px; }
+  .acciones { white-space: normal; }
+  .acciones .btn { margin: 2px 0 2px 6px; }
+}

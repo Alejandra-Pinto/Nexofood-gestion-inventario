@@ -2,7 +2,10 @@
   <div class="modal-overlay" role="dialog" aria-modal="true" aria-label="Comanda de cocina"
     appDialogo (appDialogoEscape)="!imprimiendo && cerrarModal()">
     <div class="ticket" id="ticket-print">
-      <div class="centrado bold">CHORI COMPANY</div>
+      <div class="centrado bold">{{ negocio.nombreMayus() }}</div>
+      @if (negocio.contacto()) {
+        <div class="centrado">{{ negocio.contacto() }}</div>
+      }
       <div class="centrado">{{ titulo }}</div>
       <hr>
       <div class="fila"><span>PEDIDO</span> <span>#{{ pedido.id_pedido }}</span></div>

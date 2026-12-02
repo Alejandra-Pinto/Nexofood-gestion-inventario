@@ -35,7 +35,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { TOTAL_MESAS } from '../mesas';
+import { MAX_MESAS } from '../../configuracion/configuracion.defaults';
 
 /** Cantidad máxima de un mismo producto en una línea del pedido */
 export const CANTIDAD_MAXIMA = 99;
@@ -109,8 +109,9 @@ export class CreatePedidoDto {
   // Mesa del pedido (prototipo "Mis mesas")
   @IsOptional()
   @IsInt({ message: 'La mesa debe ser un número entero' })
-  @Min(1, { message: `La mesa debe estar entre 1 y ${TOTAL_MESAS}` })
-  @Max(TOTAL_MESAS, { message: `La mesa debe estar entre 1 y ${TOTAL_MESAS}` })
+  // El límite real (número de mesas configurado) se valida en OrdersService.crear
+  @Min(1, { message: 'La mesa debe ser mayor o igual a 1' })
+  @Max(MAX_MESAS, { message: `La mesa debe estar entre 1 y ${MAX_MESAS}` })
   numero_mesa?: number;
 
   // SCRUM-149: pedido vacío

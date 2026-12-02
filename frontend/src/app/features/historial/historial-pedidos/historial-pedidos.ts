@@ -19,6 +19,7 @@ import { RouterLink } from '@angular/router';
 import { HistorialService } from '../../../core/services/historial.service';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ConfiguracionService } from '../../../core/services/configuracion.service';
 import { ItemInventario } from '../../../core/models/item-inventario.model';
 import { EstadoPedido, ETIQUETA_ESTADO } from '../../../core/models/pedido.model';
 import { FiltrosHistorial, PedidoHistorial, ResultadoHistorial } from '../../../core/models/historial.model';
@@ -38,6 +39,8 @@ export const MSJ_ESTADO_SIN_RESULTADOS = 'No existen pedidos que coincidan con e
   styleUrl: './historial-pedidos.scss',
 })
 export class HistorialPedidos {
+  /** Nombre y datos del negocio para el membrete (pantalla Configuración) */
+  protected readonly negocio = inject(ConfiguracionService);
   private service = inject(HistorialService);
   private inventario = inject(InventarioService);
   private toast = inject(ToastService);

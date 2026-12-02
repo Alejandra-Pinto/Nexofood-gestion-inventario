@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ConfiguracionService } from '../../../core/services/configuracion.service';
 import { ItemReporteInventario, ReporteInventarioResultado } from '../../../core/models/reporte.model';
 import { descargarReporteInventarioPdf } from '../../../core/utils/reporte-pdf.util';
 import { MSJ_ERROR_SERVIDOR, MSJ_SIN_CONEXION, textoDelServidor } from '../../../core/utils/mensajes-error';
@@ -45,6 +46,8 @@ const comparadorTexto = new Intl.Collator('es', { sensitivity: 'base', numeric: 
   styleUrl: './reporte-inventario.scss',
 })
 export class ReporteInventario implements OnDestroy {
+  /** Nombre y datos del negocio para el membrete (pantalla Configuración) */
+  protected readonly negocio = inject(ConfiguracionService);
   private service = inject(ReportesService);
   private toast = inject(ToastService);
   private auth = inject(AuthService);

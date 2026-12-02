@@ -174,7 +174,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
         estado_pedido IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO', 'PAGADO', 'ANULADO')
     ),
     CONSTRAINT ck_pedido_total CHECK (total_calculado >= 0),
-    CONSTRAINT ck_pedido_mesa CHECK (numero_mesa IS NULL OR (numero_mesa >= 1 AND numero_mesa <= 8))
+    CONSTRAINT ck_pedido_mesa CHECK (numero_mesa IS NULL OR (numero_mesa >= 1 AND numero_mesa <= 50)) -- el límite real: configuracion_negocio.numero_mesas
 );
 
 ALTER TABLE pedidos
@@ -467,5 +467,21 @@ LEFT JOIN item_inventario i ON LOWER(TRIM(i.nombre)) = 'papa a la francesa (porc
 WHERE NOT EXISTS (
     SELECT 1 FROM promociones p WHERE LOWER(TRIM(p.nombre)) = LOWER(TRIM(v.nombre))
 );
+
+-- ----------------------------------------------------------------------------
+-- CONFIGURACIÓN DEL NEGOCIO (pantalla "Configuración" · ver 014_configuracion_negocio.sql)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS configuracion_negocio (
+    id              SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    nombre_negocio  VARCHAR(100) NOT NULL DEFAULT 'Chori Company',
+    nit             VARCHAR(30),
+    direccion       VARCHAR(150),
+    telefono        VARCHAR(30),
+    numero_mesas    SMALLINT NOT NULL DEFAULT 8 CHECK (numero_mesas BETWEEN 1 AND 50),
+    actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO configuracion_negocio (id) VALUES (1)
+ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

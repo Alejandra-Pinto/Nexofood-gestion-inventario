@@ -96,6 +96,13 @@ export const routes: Routes = [
         ],
       },
       {
+        // Datos del negocio, mesas, categorías y proveedores (solo Administrador)
+        path: 'configuracion',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/configuracion/configuracion/configuracion').then((m) => m.Configuracion),
+      },
+      {
         // Cualquier usuario en sesión cambia su propia contraseña
         path: 'cambiar-contrasena',
         title: 'Cambiar contraseña',
