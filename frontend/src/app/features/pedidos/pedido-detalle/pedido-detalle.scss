@@ -11,11 +11,14 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px 6px 8px;
+  border: 0;
   border-radius: 999px;
+  background: transparent;
+  font: inherit;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--primario);
-  text-decoration: none;
+  cursor: pointer;
   transition: background-color 0.18s var(--ease);
   svg { width: 16px; height: 16px; }
   &:hover { background: var(--primario-suave); }
@@ -131,7 +134,7 @@
 
 .extras-linea { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
 .extra-tag { padding: 2px 9px; border-radius: 99px; background: #fdf9ea; color: #8a6d12; font-size: 0.72rem; font-weight: 600; }
-.link-adicionales { display: inline-block; margin: 2px 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--primario); cursor: pointer; &:hover { text-decoration: underline; } &:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; border-radius: 4px; } }
+.link-adicionales { display: inline-block; margin: 2px 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--primario); cursor: pointer; &:hover { text-decoration: underline; } &:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 4px; } }
 .badge-config-cambiada { display: inline-block; margin: 0 0 6px 8px; padding: 2px 9px; border-radius: 99px; background: var(--primario-suave); color: var(--primario); font-size: 0.7rem; font-weight: 600; }
 
 .adicionar-catalogo { margin-bottom: 20px; padding: 16px; border: 1px solid var(--borde); border-radius: 14px; background: var(--fondo); h4 { margin: 0 0 10px; font-size: 0.92rem; } .buscar-input { margin-bottom: 10px; } }

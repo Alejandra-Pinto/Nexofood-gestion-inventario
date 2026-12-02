@@ -5,7 +5,7 @@
  *
  * Exclusivo para rol Administrador (protegido por adminGuard en rutas).
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -13,8 +13,29 @@ import { ReportesService } from '../../../core/services/reportes.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ItemReporteInventario, ReporteInventarioResultado } from '../../../core/models/reporte.model';
 import { descargarReporteInventarioPdf } from '../../../core/utils/reporte-pdf.util';
+import { MSJ_ERROR_SERVIDOR, MSJ_SIN_CONEXION, textoDelServidor } from '../../../core/utils/mensajes-error';
+import { AuthService } from '../../../core/services/auth.service';
+import { Subscription } from 'rxjs';
 
 export type FiltroReporte = 'TODOS' | 'PRODUCTO' | 'INSUMO' | 'BAJO_STOCK' | 'AGOTADOS';
+
+/** Orden de la tabla (solo presentación): lo que se ve es también lo que se imprime y se exporta */
+export type OrdenInventario = 'ORIGINAL' | 'NOMBRE' | 'STOCK_ASC' | 'STOCK_DESC' | 'ESTADO' | 'PRECIO_DESC';
+
+export const OPCIONES_ORDEN: { valor: OrdenInventario; texto: string }[] = [
+  { valor: 'ORIGINAL', texto: 'Orden original' },
+  { valor: 'NOMBRE', texto: 'Nombre (A–Z)' },
+  { valor: 'STOCK_ASC', texto: 'Stock (menor a mayor)' },
+  { valor: 'STOCK_DESC', texto: 'Stock (mayor a menor)' },
+  { valor: 'ESTADO', texto: 'Estado (más urgente primero)' },
+  { valor: 'PRECIO_DESC', texto: 'Precio (mayor a menor)' },
+];
+
+/** Minúsculas y sin tildes: "choripan" encuentra "Choripán" */
+const normalizar = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+const GRAVEDAD: Record<string, number> = { AGOTADO: 0, BAJO: 1, NORMAL: 2 };
+const comparadorTexto = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 
 @Component({
   selector: 'app-reporte-inventario',
@@ -23,9 +44,15 @@ export type FiltroReporte = 'TODOS' | 'PRODUCTO' | 'INSUMO' | 'BAJO_STOCK' | 'AG
   templateUrl: './reporte-inventario.html',
   styleUrl: './reporte-inventario.scss',
 })
-export class ReporteInventario {
+export class ReporteInventario implements OnDestroy {
   private service = inject(ReportesService);
   private toast = inject(ToastService);
+  private auth = inject(AuthService);
+  private consulta?: Subscription;
+
+  /** Quién genera el reporte (membrete de impresión) */
+  protected readonly usuarioImpresion = computed(() => this.auth.usuarioActual()?.nombre ?? '—');
+  protected readonly opcionesOrden = OPCIONES_ORDEN;
 
   // Estados de carga y datos
   protected cargando = signal(true);
@@ -35,6 +62,7 @@ export class ReporteInventario {
   // Filtros interactivos en pantalla
   protected filtroSeleccionado = signal<FiltroReporte>('TODOS');
   protected terminoBusqueda = signal('');
+  protected orden = signal<OrdenInventario>('ORIGINAL');
 
   // Computados
   protected items = computed<ItemReporteInventario[]>(() => this.resultado()?.items ?? []);
@@ -45,7 +73,7 @@ export class ReporteInventario {
   protected itemsFiltrados = computed<ItemReporteInventario[]>(() => {
     let lista = this.items();
     const filtro = this.filtroSeleccionado();
-    const busqueda = this.terminoBusqueda().trim().toLowerCase();
+    const busqueda = normalizar(this.terminoBusqueda().trim());
 
     if (filtro === 'PRODUCTO') {
       lista = lista.filter((i) => i.tipo_item === 'PRODUCTO');
@@ -60,13 +88,13 @@ export class ReporteInventario {
     if (busqueda) {
       lista = lista.filter(
         (i) =>
-          i.nombre.toLowerCase().includes(busqueda) ||
-          i.categoria.toLowerCase().includes(busqueda) ||
+          normalizar(i.nombre).includes(busqueda) ||
+          normalizar(i.categoria).includes(busqueda) ||
           String(i.id_item).includes(busqueda),
       );
     }
 
-    return lista;
+    return this.ordenar(lista, this.orden());
   });
 
   /** Descripción textual del filtro actual para encabezados de impresión y PDF */
@@ -83,6 +111,10 @@ export class ReporteInventario {
     if (b) {
       texto += ` · Búsqueda: "${b}"`;
     }
+    const o = this.orden();
+    if (o !== 'ORIGINAL') {
+      texto += ` · Orden: ${OPCIONES_ORDEN.find((x) => x.valor === o)?.texto}`;
+    }
     return texto;
   });
 
@@ -90,11 +122,16 @@ export class ReporteInventario {
     this.cargarReporte();
   }
 
+  ngOnDestroy(): void {
+    this.consulta?.unsubscribe();
+  }
+
   cargarReporte(): void {
     this.cargando.set(true);
     this.errorCarga.set(null);
 
-    this.service.obtenerReporteInventario().subscribe({
+    this.consulta?.unsubscribe(); // un "Reintentar" repetido no deja dos consultas en vuelo
+    this.consulta = this.service.obtenerReporteInventario().subscribe({
       next: (res) => {
         this.resultado.set(res);
         this.cargando.set(false);
@@ -112,6 +149,32 @@ export class ReporteInventario {
 
   actualizarBusqueda(termino: string): void {
     this.terminoBusqueda.set(termino);
+  }
+
+  cambiarOrden(valor: string): void {
+    if (OPCIONES_ORDEN.some((o) => o.valor === valor)) this.orden.set(valor as OrdenInventario);
+  }
+
+  /** Devuelve una copia ordenada; 'ORIGINAL' conserva el orden que envía el servidor */
+  private ordenar(lista: ItemReporteInventario[], orden: OrdenInventario): ItemReporteInventario[] {
+    const nombre = (a: ItemReporteInventario, b: ItemReporteInventario) => comparadorTexto.compare(a.nombre, b.nombre);
+    switch (orden) {
+      case 'NOMBRE':
+        return [...lista].sort(nombre);
+      case 'STOCK_ASC':
+        return [...lista].sort((a, b) => a.cantidad_stock - b.cantidad_stock || nombre(a, b));
+      case 'STOCK_DESC':
+        return [...lista].sort((a, b) => b.cantidad_stock - a.cantidad_stock || nombre(a, b));
+      case 'ESTADO':
+        return [...lista].sort(
+          (a, b) => GRAVEDAD[a.estado_stock] - GRAVEDAD[b.estado_stock] || a.cantidad_stock - b.cantidad_stock || nombre(a, b),
+        );
+      case 'PRECIO_DESC':
+        // los insumos no tienen precio de venta: van al final
+        return [...lista].sort((a, b) => precio(b) - precio(a) || nombre(a, b));
+      default:
+        return lista;
+    }
   }
 
   /**
@@ -165,7 +228,13 @@ export class ReporteInventario {
   private obtenerMensajeError(e: HttpErrorResponse): string {
     if (e.status === 401) return 'Sesión expirada. Inicie sesión nuevamente.';
     if (e.status === 403) return 'No tiene autorización para consultar reportes de inventario.';
-    if (e.status === 0) return 'No hay conexión con el servidor backend.';
-    return e.error?.message || 'Error al obtener el reporte consolidado de existencias.';
+    if (e.status === 0) return MSJ_SIN_CONEXION;
+    if (e.status >= 500) return MSJ_ERROR_SERVIDOR;
+    return textoDelServidor(e) ?? 'Error al obtener el reporte consolidado de existencias.';
   }
+}
+
+/** Precio de venta para ordenar: los insumos (sin precio) cuentan como -1 */
+function precio(i: ItemReporteInventario): number {
+  return i.tipo_item === 'PRODUCTO' ? i.precio_venta : -1;
 }

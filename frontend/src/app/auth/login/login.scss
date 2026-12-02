@@ -1,3 +1,5 @@
+@use '../panel-marca';
+
 :host {
   display: flex;
   align-items: center;
@@ -18,49 +20,8 @@
 
 .login { display: flex; min-height: 600px; }
 
-/* ---------- Panel de marca ---------- */
-.lpanel {
-  position: relative;
-  width: 46%;
-  padding: 48px 44px 36px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--marfil);
-  background:
-    radial-gradient(90% 55% at 0% 100%, rgb(201 162 39 / 0.24), transparent 62%),
-    linear-gradient(165deg, #7b272b 0%, var(--primario) 34%, var(--brasa) 100%);
-}
-
-/* Troquel de comanda: semicirculos recortados sobre el borde, del color del formulario */
-.lpanel::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 12px;
-  background: radial-gradient(circle at 12px 12px, var(--superficie) 6px, transparent 6.5px) 0 0 / 12px 24px repeat-y;
-  pointer-events: none;
-}
-
-.lpanel-logo { display: block; width: 170px; height: auto; }
-
-.hero-title {
-  margin: 0;
-  max-width: 18ch;
-  font-size: 2.1rem;
-  line-height: 1.15;
-  color: var(--marfil);
-}
-.hero-text {
-  margin: 16px 0 0;
-  max-width: 34ch;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: rgb(245 239 230 / 0.75);
-}
-.footer-text { margin: 0; font-size: 0.78rem; color: rgb(245 239 230 / 0.5); }
+/* Panel de marca: estilos comunes en ../_panel-marca.scss */
+.lpanel { width: 46%; }
 
 /* ---------- Formulario ---------- */
 .lform {
@@ -72,8 +33,6 @@
   justify-content: center;
 }
 
-.mobile-header { text-align: center; margin-bottom: 28px; }
-.mobile-logo { width: 132px; height: auto; }
 .mobile-tag { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
 
 .form-title { font-size: 2rem; line-height: 1.15; }
@@ -137,7 +96,7 @@
 }
 .toggle svg { width: 19px; height: 19px; }
 .toggle:hover { background: rgb(0 0 0 / 0.05); }
-.toggle:focus-visible { outline: 2px solid var(--dorado); outline-offset: 0; }
+.toggle:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; }
 
 .hint {
   display: flex;

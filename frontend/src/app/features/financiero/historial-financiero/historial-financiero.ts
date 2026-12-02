@@ -16,6 +16,7 @@ import { FinanzasService } from '../../../core/services/finanzas.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { HistorialFinanciero as Historial, MovimientoHistorial, TipoMovimiento } from '../../../core/models/finanzas.model';
 import { MEDIOS_PAGO, MedioPago } from '../../../core/models/pedido.model';
+import { MSJ_SESION_EXPIRADA, MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 type Vista = 'TODOS' | TipoMovimiento;
 
@@ -81,11 +82,11 @@ export class HistorialFinanciero {
 function mensajeDeError(e: HttpErrorResponse): string {
   switch (e.status) {
     case 401:
-      return 'Sesión expirada. Vuelva a iniciar sesión.';
+      return MSJ_SESION_EXPIRADA;
     case 403:
       return 'No tiene permisos suficientes para consultar el control financiero.';
     case 0:
-      return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+      return MSJ_SIN_CONEXION;
     default:
       return 'No se pudo cargar el historial financiero. Intente de nuevo.';
   }

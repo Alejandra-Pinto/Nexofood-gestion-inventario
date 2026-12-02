@@ -1,0 +1,47 @@
+/* Panel de marca de las pantallas de acceso (inicio de sesión y registro).
+   Cada pantalla define el ancho del panel y a partir de qué tamaño lo oculta. */
+
+.lpanel {
+  position: relative;
+  padding: 48px 44px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--marfil);
+  background:
+    radial-gradient(90% 55% at 0% 100%, rgb(201 162 39 / 0.24), transparent 62%),
+    linear-gradient(165deg, #7b272b 0%, var(--primario) 34%, var(--brasa) 100%);
+}
+
+/* Troquel de comanda: semicirculos recortados sobre el borde, del color del formulario */
+.lpanel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  background: radial-gradient(circle at 12px 12px, var(--superficie) 6px, transparent 6.5px) 0 0 / 12px 24px repeat-y;
+  pointer-events: none;
+}
+
+.lpanel-logo { display: block; width: 170px; height: auto; }
+
+.hero-title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  color: var(--marfil);
+}
+.hero-text {
+  margin: 16px 0 0;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgb(245 239 230 / 0.75);
+}
+.footer-text { margin: 0; font-size: 0.78rem; color: rgb(245 239 230 / 0.6); }
+
+.mobile-header { text-align: center; margin-bottom: 28px; }
+.mobile-logo { width: 132px; height: auto; }

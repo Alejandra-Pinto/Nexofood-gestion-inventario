@@ -22,6 +22,7 @@ import {
   MotivoSalida,
   MovimientoInventario,
 } from '../../../core/models/movimiento-inventario.model';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 /** Solo números enteros positivos (regex de enteros) */
 const ENTERO = /^\d+$/;
@@ -160,7 +161,7 @@ export class SalidaForm {
         break;
       case 0:
         this.errorGeneral.set(
-          'No hay conexión con el servidor. ¿Está corriendo el backend?',
+          MSJ_SIN_CONEXION,
         );
         break;
       default:

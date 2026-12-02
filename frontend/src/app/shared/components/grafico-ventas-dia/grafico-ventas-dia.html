@@ -1,0 +1,57 @@
+<section class="grafico card no-print" aria-labelledby="titulo-grafico-dias">
+  <div class="cabecera">
+    <div>
+      <h2 id="titulo-grafico-dias">Ventas por día</h2>
+      @if (periodo(); as p) {
+        <small class="muted periodo">
+          @if (p.mes) {
+            {{ p.mes | date: 'LLLL yyyy' }}
+          } @else {
+            {{ p.desde | date: 'dd/MM' }} al {{ p.hasta | date: 'dd/MM' }}
+          }
+        </small>
+      }
+    </div>
+    @if (destacada()) {
+      <small class="leyenda"><span class="muestra" aria-hidden="true"></span>Día de mayor venta</small>
+    }
+  </div>
+
+  <div class="plot" aria-hidden="true">
+    <ol class="eje">
+      @for (g of guias(); track g.pos) {
+        <li [style.bottom.%]="g.pos">{{ g.texto }}</li>
+      }
+    </ol>
+    <div class="area">
+      @for (g of guias(); track g.pos) {
+        <span class="guia" [style.bottom.%]="g.pos"></span>
+      }
+      <ul class="barras" [class.denso]="barras().length > 10" (mouseleave)="elegir(null)">
+        @for (b of barras(); track b.fecha) {
+          <li class="dia" [class.mayor]="b.fecha === destacada()" [class.activa]="b.fecha === activa()?.fecha"
+              (mouseenter)="elegir(b.fecha)" (click)="elegir(b.fecha)">
+            <span class="col"><span class="relleno" [style.height.%]="b.alto"></span></span>
+            <span class="etiqueta">{{ b.etiqueta ? b.dia : '' }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <p class="detalle" data-testid="detalle-dia">
+    @if (activa(); as a) {
+      <strong>{{ a.fecha + 'T12:00:00' | date: 'EEEE dd/MM' }}</strong>
+      @if (a.total > 0) {
+        · {{ a.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} · {{ a.ventas }} {{ a.ventas === 1 ? 'venta' : 'ventas' }}
+      } @else {
+        · Sin ventas
+      }
+      @if (a.fecha === destacada() && elegida() === null) {
+        <span class="muted"> (mayor venta del período)</span>
+      }
+    } @else {
+      <span class="muted">Sin ventas en el período.</span>
+    }
+  </p>
+</section>

@@ -13,6 +13,7 @@ import {
   hoyColombia,
   ListaIngresos,
 } from '../../../core/models/finanzas.model';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 @Component({
   selector: 'app-ingreso-financiero',
@@ -127,7 +128,7 @@ export class IngresoFinanciero {
           const texto = Array.isArray(m) ? m.join('. ') : m;
           this.errorGeneral.set(
             e.status === 0
-              ? 'No hay conexión con el servidor. ¿Está corriendo el backend?'
+              ? MSJ_SIN_CONEXION
               : e.status === 403
                 ? 'Solo el administrador puede registrar ingresos.'
                 : (texto ?? 'No se pudo registrar el ingreso. Intente de nuevo.'),

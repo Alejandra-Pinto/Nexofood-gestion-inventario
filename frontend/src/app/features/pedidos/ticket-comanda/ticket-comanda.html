@@ -1,5 +1,6 @@
 @if (visible && pedido) {
-  <div class="modal-overlay">
+  <div class="modal-overlay" role="dialog" aria-modal="true" aria-label="Comanda de cocina"
+    appDialogo (appDialogoEscape)="!imprimiendo && cerrarModal()">
     <div class="ticket" id="ticket-print">
       <div class="centrado bold">CHORI COMPANY</div>
       <div class="centrado">{{ titulo }}</div>
@@ -42,8 +43,8 @@
     </div>
     
     <div class="acciones no-print">
-      <button class="btn-cerrar" [disabled]="imprimiendo" (click)="cerrarModal()">Cerrar</button>
-      <button class="btn-imprimir" [disabled]="imprimiendo" (click)="solicitarReimpresion()">
+      <button type="button" class="btn-cerrar" [disabled]="imprimiendo" (click)="cerrarModal()">Cerrar</button>
+      <button type="button" class="btn-imprimir" [disabled]="imprimiendo" (click)="solicitarReimpresion()">
         {{ imprimiendo ? 'Enviando a impresora...' : 'Imprimir Comanda' }}
       </button>
     </div>

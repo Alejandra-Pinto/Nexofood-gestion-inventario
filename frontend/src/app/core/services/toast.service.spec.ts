@@ -69,4 +69,20 @@ describe('ToastService', () => {
 
     expect(service.toasts().map((t) => t.mensaje)).toEqual(['dos']);
   });
+
+  it('un aviso idéntico ya visible no se apila: se reutiliza el mismo', () => {
+    const a = service.error('Sin conexión');
+    const b = service.error('Sin conexión');
+
+    expect(b).toBe(a);
+    expect(service.toasts().length).toBe(1);
+  });
+
+  it('mensajes distintos o de distinto tipo sí conviven', () => {
+    service.error('Mismo texto');
+    service.info('Mismo texto');
+    service.error('Otro texto');
+
+    expect(service.toasts().length).toBe(3);
+  });
 });

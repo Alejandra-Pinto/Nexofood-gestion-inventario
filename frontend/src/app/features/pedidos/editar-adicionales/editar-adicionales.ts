@@ -22,6 +22,7 @@ import {
   precioConPromocion,
 } from '../../../core/utils/configuracion-linea';
 import { AlertaStock } from '../../../shared/components/alerta-stock/alerta-stock';
+import { DialogoDirective } from '../../../shared/directives/dialogo.directive';
 
 /** Adicional que la línea tiene hoy */
 export interface AdicionalLinea {
@@ -55,7 +56,7 @@ export interface ResultadoAdicionales {
 
 @Component({
   selector: 'app-editar-adicionales',
-  imports: [CurrencyPipe, AlertaStock],
+  imports: [CurrencyPipe, AlertaStock, DialogoDirective],
   templateUrl: './editar-adicionales.html',
   styleUrl: './editar-adicionales.scss',
 })

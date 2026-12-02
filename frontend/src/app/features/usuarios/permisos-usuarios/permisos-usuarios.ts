@@ -10,6 +10,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UsuariosService } from '../../../core/services/usuarios.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ErrorCarga } from '../../../shared/components/error-carga/error-carga';
 import {
   ActualizarPermisos,
   PERMISOS,
@@ -19,12 +20,13 @@ import {
 } from '../../../core/models/usuario.model';
 
 import { RouterLink } from '@angular/router';
+import { MSJ_SESION_EXPIRADA, MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 const MSJ_NO_EXISTE = 'El usuario seleccionado no existe o no está disponible. No se realizaron cambios.';
 
 @Component({
   selector: 'app-permisos-usuarios',
-  imports: [RouterLink],
+  imports: [RouterLink, ErrorCarga],
   templateUrl: './permisos-usuarios.html',
   styleUrl: './permisos-usuarios.scss',
 })
@@ -59,6 +61,13 @@ export class PermisosUsuarios {
   });
 
   constructor() {
+    this.cargar();
+  }
+
+  /** Desde el aviso de error: vuelve a mostrar el esqueleto mientras responde */
+  protected reintentar(): void {
+    this.cargando.set(true);
+    this.error.set(false);
     this.cargar();
   }
 
@@ -153,13 +162,13 @@ export class PermisosUsuarios {
       case 400:
         return Array.isArray(mensaje) ? mensaje.join('. ') : (mensaje ?? 'Datos inválidos.');
       case 401:
-        return 'Sesión expirada. Vuelva a iniciar sesión.';
+        return MSJ_SESION_EXPIRADA;
       case 403:
         return 'No tiene permisos para modificar usuarios.';
       case 404:
         return MSJ_NO_EXISTE;
       case 0:
-        return 'No hay conexión con el servidor. ¿Está corriendo el backend?';
+        return MSJ_SIN_CONEXION;
       default:
         return 'No se pudo actualizar el usuario. Intente de nuevo.';
     }

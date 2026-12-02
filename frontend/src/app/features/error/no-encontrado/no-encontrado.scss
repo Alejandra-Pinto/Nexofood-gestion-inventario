@@ -1,0 +1,42 @@
+.pagina-404 {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 16px;
+}
+
+.tarjeta-404 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(440px, 100%);
+  padding: 36px 32px 32px;
+  text-align: center;
+  animation: aparecer-tarjeta 0.3s var(--ease) both;
+}
+
+.logo { height: auto; max-width: 132px; margin-bottom: 18px; }
+
+/* Cifra grande: serif de marca con un degradado vinotinto -> dorado */
+.codigo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: clamp(4rem, 18vw, 6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(160deg, var(--primario) 35%, var(--dorado));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+h1 { margin-top: 10px; font-size: 1.4rem; }
+.detalle { margin: 8px 0 24px; color: var(--muted); line-height: 1.5; }
+
+.acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+@media (max-width: 420px) {
+  .acciones { flex-direction: column-reverse; width: 100%; }
+  .acciones .btn { width: 100%; }
+}

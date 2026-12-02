@@ -20,6 +20,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ItemInventario } from '../../../core/models/item-inventario.model';
 import { Proveedor } from '../../../core/models/movimiento-inventario.model';
 import { environment } from '../../../../environments/environment';
+import { MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
 
 describe('IngresoForm', () => {
   let fixture: ComponentFixture<IngresoForm>;
@@ -555,13 +556,13 @@ describe('IngresoForm', () => {
       expect(ultimoError()).toContain('No se pudo registrar el ingreso');
     });
 
-    it('sin conexión (status 0): sugiere revisar el backend', async () => {
+    it('sin conexión (status 0): pide revisar la conexión, sin jerga técnica', async () => {
       const { cmp } = await crear();
       llenarCompra(cmp);
       cmp.registrar();
       http.expectOne(`${api}/inventory/ingresos`).error(new ProgressEvent('error'));
 
-      expect(ultimoError()).toContain('No hay conexión');
+      expect(ultimoError()).toBe(MSJ_SIN_CONEXION);
     });
 
     it('tras un error vuelve a habilitar el envío y conserva lo digitado', async () => {

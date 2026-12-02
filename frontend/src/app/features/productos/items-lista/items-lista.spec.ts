@@ -64,6 +64,24 @@ describe('ItemsLista', () => {
     expect(html.textContent).toContain('Choripanes');
   });
 
+  it('permite reintentar cuando falla la carga', async () => {
+    const fixture = TestBed.createComponent(ItemsLista);
+    http.expectOne(`${api}/categories`).flush([]);
+    http.expectOne(`${api}/products`).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+
+    html.querySelector<HTMLButtonElement>('app-error-carga button')!.click();
+    http.expectOne(`${api}/products`).flush(items);
+    http.expectOne(`${api}/categories`).flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(html.querySelector('app-error-carga')).toBeNull();
+    expect(html.querySelectorAll('tbody tr').length).toBe(2);
+  });
+
   it('filtra por tipo y por nombre', async () => {
     const { cmp } = await crear(items);
 

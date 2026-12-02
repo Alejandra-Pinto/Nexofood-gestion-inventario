@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
+import { MSJ_SIN_CONEXION } from '../../core/utils/mensajes-error';
 
 @Component({
   selector: 'app-register',
@@ -90,12 +91,10 @@ export class RegisterComponent {
         },
         error: (err) => {
           this.isLoading = false; // Liberamos el botón
-          console.error("Error completo del servidor:", err);
-          
           if (err.status === 409) {
             this.errorMessage = 'La credencial ingresada ya está registrada.';
           } else if (err.status === 0) {
-            this.errorMessage = 'Error de conexión. Verifica que el backend esté encendido y CORS habilitado.';
+            this.errorMessage = MSJ_SIN_CONEXION;
           } else {
             this.errorMessage = 'Error al registrar el usuario en el servidor.';
           }

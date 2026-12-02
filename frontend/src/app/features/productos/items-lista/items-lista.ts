@@ -17,6 +17,7 @@ import { InventarioService } from '../../../core/services/inventario.service';
 import { Categoria, ItemInventario, TipoItem, tieneStockBajo } from '../../../core/models/item-inventario.model';
 import { ItemForm } from '../item-form/item-form';
 import { StockBadge } from '../../../shared/components/stock-badge/stock-badge';
+import { ErrorCarga } from '../../../shared/components/error-carga/error-carga';
 import { nivelStock } from '../../../core/models/item-inventario.model';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -26,7 +27,7 @@ type FiltroTipo = TipoItem | '';
 
 @Component({
   selector: 'app-items-lista',
-  imports: [ItemForm, RouterLink, CurrencyPipe, StockBadge, ItemImagen],
+  imports: [ItemForm, RouterLink, CurrencyPipe, StockBadge, ItemImagen, ErrorCarga],
   templateUrl: './items-lista.html',
   styleUrl: './items-lista.scss',
 })
@@ -85,7 +86,13 @@ export class ItemsLista {
   protected totalBajo = computed(() => this.items().filter((i) => i.estado_activo && tieneStockBajo(i)).length);
 
   constructor() {
-    // Se piden ítems y categorías al mismo tiempo (GET /products y GET /categories)
+    this.cargar();
+  }
+
+  /** Pide ítems y categorías al mismo tiempo (GET /products y GET /categories) */
+  protected cargar(): void {
+    this.cargando.set(true);
+    this.error.set(false);
     forkJoin({ items: this.service.listar(), categorias: this.service.categorias() }).subscribe({
       next: ({ items, categorias }) => {
         this.items.set(items);

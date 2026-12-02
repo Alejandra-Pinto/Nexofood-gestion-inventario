@@ -127,7 +127,16 @@ td a:hover { text-decoration: underline; }
 
 /* ---------- Tabla (estilos base: .tabla-datos global) ---------- */
 .tabla-card { padding: 22px 24px; min-width: 0; }
-.tabla-card th[style] { width: 80px; }
+.tabla-card .col-posicion { width: 80px; }
+.tabla-card .col-participacion { width: 160px; }
+.participacion { display: flex; align-items: center; gap: 10px; small { min-width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; } .barra-medio { flex: 1; } }
+
+/* Carga: esqueletos con la misma forma que el contenido que viene */
+.carga-reporte { display: flex; flex-direction: column; gap: 16px; }
+.esq-cifra { height: 112px; border-radius: var(--radio-sm); }
+.esq-tabla { height: 260px; border-radius: var(--radio-sm); }
+
+@media (max-width: 560px) { .col-participacion { width: auto; } }
 
 /* Posición en el ranking (HU-6.3) */
 .posicion-badge {
