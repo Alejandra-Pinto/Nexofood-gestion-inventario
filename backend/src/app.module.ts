@@ -66,6 +66,7 @@ import { OrdersModule } from './orders/orders.module';
 import { KitchenModule } from './kitchen/kitchen.module';
 import { FinanceModule } from './finance/finance.module';
 import { QueriesReportsModule } from './queries-reports/queries-reports.module';
+import { ConfiguracionModule } from './configuracion/configuracion.module';
 
 @Module({
   imports: [
@@ -103,6 +104,7 @@ import { QueriesReportsModule } from './queries-reports/queries-reports.module';
     KitchenModule,
     FinanceModule,
     QueriesReportsModule,
+    ConfiguracionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -111,4 +113,4 @@ import { QueriesReportsModule } from './queries-reports/queries-reports.module';
     { provide: APP_INTERCEPTOR, useClass: ConfidencialidadInterceptor },
   ],
 })
-export class AppModule {}
+export class AppModule {}

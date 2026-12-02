@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DetallePedido, Pedido } from '../../../core/models/pedido.model';
 import { lineasCocina } from '../../../core/utils/configuracion-linea';
 import { DialogoDirective } from '../../../shared/directives/dialogo.directive';
+import { ConfiguracionService } from '../../../core/services/configuracion.service';
 
 export interface ItemTicketAdicional {
   cantidad: number;
@@ -19,6 +20,9 @@ export interface ItemTicketAdicional {
   styleUrl: './ticket-comanda.scss'
 })
 export class TicketComandaComponent {
+  /** Nombre y datos del negocio (pantalla Configuración) */
+  protected readonly negocio = inject(ConfiguracionService);
+
   @Input() pedido!: Pedido;
   @Input() visible: boolean = false;
   @Input() titulo: string = 'COMANDA DE COCINA';

@@ -41,7 +41,8 @@ import {
   precioConPromocion,
   promocionVigente,
 } from './configuracion-linea';
-import { ESTADOS_PEDIDO_ACTIVO, MesaResumen, TOTAL_MESAS } from './mesas';
+import { ESTADOS_PEDIDO_ACTIVO, MesaResumen } from './mesas';
+import { numeroMesasConfigurado } from '../configuracion/configuracion.defaults';
 import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 import { MedioPago, MovimientoFinanciero, TipoMovimientoFinanciero } from '../finance/entities/movimiento-financiero.entity';
 import { UpdateEstadoDto } from './dto/update-estado.dto';
@@ -221,8 +222,12 @@ export class OrdersService {
     this.agruparLineas(dto.detalles);
 
     const mesa = dto.numero_mesa ?? null;
-    if (mesa !== null && (!Number.isInteger(mesa) || mesa < 1 || mesa > TOTAL_MESAS)) {
-      throw new BadRequestException(`La mesa debe estar entre 1 y ${TOTAL_MESAS}`);
+    if (mesa !== null) {
+      // El número de mesas lo define el Administrador en Configuración (por defecto 8)
+      const totalMesas = await numeroMesasConfigurado(this.dataSource);
+      if (!Number.isInteger(mesa) || mesa < 1 || mesa > totalMesas) {
+        throw new BadRequestException(`La mesa debe estar entre 1 y ${totalMesas}`);
+      }
     }
 
     return this.ejecutarConBloqueoMesa(mesa, async () => {
@@ -644,7 +649,8 @@ export class OrdersService {
       order: { fecha_hora: 'DESC' },
     });
 
-    return Array.from({ length: TOTAL_MESAS }, (_, i) => {
+    const totalMesas = await numeroMesasConfigurado(this.dataSource);
+    return Array.from({ length: totalMesas }, (_, i) => {
       const numero = i + 1;
       const pedido = activos.find((p) => p.numero_mesa === numero);
       if (!pedido) return { numero, estado: 'LIBRE', id_pedido: null, total: 0 };

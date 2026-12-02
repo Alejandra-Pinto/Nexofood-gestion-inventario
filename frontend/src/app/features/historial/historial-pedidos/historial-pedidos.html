@@ -26,7 +26,10 @@
 <div class="membrete-impresion solo-print" aria-hidden="true">
   <div class="membrete-fila">
     <div>
-      <h1 class="membrete-titulo">CHORI COMPANY</h1>
+      <h1 class="membrete-titulo">{{ negocio.nombreMayus() }}</h1>
+      @if (negocio.contacto()) {
+        <p class="membrete-sub">{{ negocio.contacto() }}</p>
+      }
       <p class="membrete-sub">Sistema de Gestión de Restaurante — CORVSOFT</p>
     </div>
     <div class="membrete-meta">

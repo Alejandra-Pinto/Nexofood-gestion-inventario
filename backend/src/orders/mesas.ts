@@ -1,10 +1,12 @@
 /**
  * Mesas del local
  * ------------------------------------------------------------------
- * 8 mesas numeradas del 1 al 8. Cada mesa puede tener un pedido activo (pendiente, en preparación, listo o entregado) o estar libre (sin pedido activo). 
+ * Mesas numeradas del 1 al N. N lo define el Administrador en Configuración
+ * (tabla configuracion_negocio). Si no está configurado, son 8. Cada mesa puede tener un pedido activo (pendiente, en preparación, listo o entregado) o estar libre (sin pedido activo). 
  */
 import { EstadoPedido } from './entities/pedido.entity';
 
+/** Valor por defecto (si no hay configuración). El número real: numeroMesasConfigurado() */
 export const TOTAL_MESAS = 8;
 
 /**

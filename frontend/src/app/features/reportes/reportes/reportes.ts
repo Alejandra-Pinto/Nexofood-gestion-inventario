@@ -7,6 +7,7 @@ import { Observable, Subscription } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { ReportesService } from '../../../core/services/reportes.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ConfiguracionService } from '../../../core/services/configuracion.service';
 import {
   fechaColombia,
   FiltrosReporteData,
@@ -47,6 +48,8 @@ const MOVIMIENTOS_POR_PAGINA = 10;
   styleUrl: './reportes.scss',
 })
 export class Reportes implements OnDestroy {
+  /** Nombre y datos del negocio para el membrete (pantalla Configuración) */
+  protected readonly negocio = inject(ConfiguracionService);
   private service = inject(ReportesService);
   private toast = inject(ToastService);
   private route = inject(ActivatedRoute);

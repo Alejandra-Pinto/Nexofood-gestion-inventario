@@ -1,0 +1,238 @@
+<header class="pagina-cabecera">
+  <div>
+    <h1>Configuración</h1>
+    <p class="pagina-subtitulo">Datos del negocio, mesas del local, categorías de productos y proveedores.</p>
+  </div>
+</header>
+
+<nav class="pestanas-config" aria-label="Secciones de configuración">
+  <div class="segmentado" role="tablist">
+    <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'negocio'"
+      [attr.aria-selected]="pestana() === 'negocio'" (click)="cambiarPestana('negocio')">Negocio</button>
+    <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'mesas'"
+      [attr.aria-selected]="pestana() === 'mesas'" (click)="cambiarPestana('mesas')">Mesas</button>
+    <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'categorias'"
+      [attr.aria-selected]="pestana() === 'categorias'" (click)="cambiarPestana('categorias')">Categorías</button>
+    <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'proveedores'"
+      [attr.aria-selected]="pestana() === 'proveedores'" (click)="cambiarPestana('proveedores')">Proveedores</button>
+  </div>
+</nav>
+
+<div class="pagina-cuerpo">
+  @if (cargando()) {
+    <section class="card config-card"><div class="esqueleto esq-config"></div></section>
+  } @else if (errorCarga()) {
+    <div class="alerta alerta-error">⚠ No se pudo cargar la configuración. Revisa que el backend esté corriendo.</div>
+  } @else {
+    @switch (pestana()) {
+      <!-- ===================== NEGOCIO ===================== -->
+      @case ('negocio') {
+        <div class="config-columnas">
+          <form class="card config-card" [formGroup]="form" (ngSubmit)="guardarNegocio()" novalidate data-testid="form-negocio">
+            <h2>Datos del negocio</h2>
+            <p class="ayuda config-desc">Salen en la comanda y en el encabezado de los reportes impresos.</p>
+
+            <div class="campo">
+              <label for="cf-nombre">Nombre del negocio <span class="obligatorio">*</span></label>
+              <input id="cf-nombre" formControlName="nombre_negocio" maxlength="100" [class.invalido]="invalido('nombre_negocio')" />
+              @if (invalido('nombre_negocio')) {
+                <small class="error-txt">⚠ El nombre es obligatorio.</small>
+              }
+            </div>
+            <div class="config-fila">
+              <div class="campo">
+                <label for="cf-nit">NIT</label>
+                <input id="cf-nit" formControlName="nit" maxlength="30" placeholder="Ej: 900.123.456-7" [class.invalido]="invalido('nit')" />
+                @if (invalido('nit')) {
+                  <small class="error-txt">⚠ Solo números, puntos y guiones.</small>
+                }
+              </div>
+              <div class="campo">
+                <label for="cf-telefono">Teléfono</label>
+                <input id="cf-telefono" formControlName="telefono" maxlength="30" placeholder="Ej: 312 000 0000" [class.invalido]="invalido('telefono')" />
+                @if (invalido('telefono')) {
+                  <small class="error-txt">⚠ Solo números, espacios, +, ( ) y guiones.</small>
+                }
+              </div>
+            </div>
+            <div class="campo">
+              <label for="cf-direccion">Dirección</label>
+              <input id="cf-direccion" formControlName="direccion" maxlength="150" placeholder="Ej: Cra 5 # 10-20, Popayán" />
+            </div>
+
+            @if (error()) {
+              <div class="alerta alerta-error" role="alert">⚠ {{ error() }}</div>
+            }
+            <div class="config-botones">
+              <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+                {{ guardando() ? 'Guardando…' : 'Guardar datos' }}
+              </button>
+            </div>
+          </form>
+
+          <aside class="card config-card ticket-vista" aria-label="Vista previa de la comanda">
+            <span class="ayuda">Así sale en la comanda</span>
+            <div class="ticket-papel">
+              <strong>{{ nombreMayus() }}</strong>
+              @if (contacto()) {
+                <small>{{ contacto() }}</small>
+              }
+              <span>COMANDA COCINA</span>
+              <hr />
+              <div><span>PEDIDO</span><span>#123</span></div>
+              <div><span>MESA</span><span>4</span></div>
+            </div>
+          </aside>
+        </div>
+      }
+
+      <!-- ===================== MESAS ===================== -->
+      @case ('mesas') {
+        <section class="card config-card" data-testid="seccion-mesas">
+          <h2>Mesas del local</h2>
+          <p class="ayuda config-desc">
+            Son las que ve el mesero en "Mis mesas". Para quitar mesas, las que se eliminan no pueden tener pedidos activos.
+          </p>
+
+          <div class="mesas-control">
+            <button type="button" class="btn btn-secundario" aria-label="Quitar una mesa" (click)="cambiarMesas(mesas() - 1)" [disabled]="mesas() <= 1">−</button>
+            <input id="cf-mesas" type="number" min="1" [max]="MAX_MESAS" [ngModel]="mesas()" (ngModelChange)="cambiarMesas($event)" aria-label="Número de mesas" />
+            <button type="button" class="btn btn-secundario" aria-label="Agregar una mesa" (click)="cambiarMesas(mesas() + 1)" [disabled]="mesas() >= MAX_MESAS">+</button>
+            <span class="ayuda">máximo {{ MAX_MESAS }}</span>
+          </div>
+
+          <div class="mesas-grid" aria-label="Vista previa de las mesas">
+            @for (m of listaMesas(); track m) {
+              <span class="mesa" [class.nueva]="m > negocio().numero_mesas">{{ m }}</span>
+            }
+          </div>
+
+          @if (error()) {
+            <div class="alerta alerta-error" role="alert">⚠ {{ error() }}</div>
+          }
+          <div class="config-botones">
+            @if (mesasCambiaron()) {
+              <button type="button" class="btn btn-secundario" (click)="cambiarMesas(negocio().numero_mesas)">Deshacer</button>
+            }
+            <button type="button" class="btn btn-primario" data-testid="guardar-mesas" (click)="guardarMesas()" [disabled]="guardando() || !mesasCambiaron()">
+              {{ guardando() ? 'Guardando…' : 'Guardar mesas' }}
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- ===================== CATEGORÍAS ===================== -->
+      @case ('categorias') {
+        <section class="card config-card" data-testid="seccion-categorias">
+          <h2>Categorías de productos</h2>
+          <p class="ayuda config-desc">Una categoría solo se puede eliminar si ningún producto o insumo la usa.</p>
+
+          <form class="agregar" (ngSubmit)="agregarCategoria()">
+            <input name="nueva-categoria" placeholder="Nueva categoría (ej: Postres)" maxlength="60"
+              [ngModel]="nuevaCategoria()" (ngModelChange)="nuevaCategoria.set($event)" aria-label="Nombre de la nueva categoría" />
+            <button type="submit" class="btn btn-primario" [disabled]="!nuevaCategoria().trim() || guardando()">+ Agregar</button>
+          </form>
+
+          @if (error()) {
+            <div class="alerta alerta-error" role="alert">⚠ {{ error() }}</div>
+          }
+
+          <div class="tabla-datos-wrap">
+            <table class="tabla-datos">
+              <thead><tr><th>Categoría</th><th class="num">Productos</th><th class="acciones-col">Acciones</th></tr></thead>
+              <tbody>
+                @for (c of categorias(); track c.id_categoria) {
+                  <tr>
+                    <td class="celda-titulo">
+                      @if (editandoCategoria() === c.id_categoria) {
+                        <input class="input-fila" maxlength="60" [ngModel]="nombreEditado()" (ngModelChange)="nombreEditado.set($event)"
+                          (keydown.enter)="guardarCategoria(c)" (keydown.escape)="editandoCategoria.set(null)" aria-label="Nuevo nombre" />
+                      } @else {
+                        {{ c.nombre }}
+                      }
+                    </td>
+                    <td class="num" data-label="Productos">{{ c.productos }}</td>
+                    <td class="acciones">
+                      @if (editandoCategoria() === c.id_categoria) {
+                        <button type="button" class="btn btn-primario btn-sm" (click)="guardarCategoria(c)" [disabled]="guardando()">Guardar</button>
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="editandoCategoria.set(null)">Cancelar</button>
+                      } @else if (confirmarEliminar() === c.id_categoria) {
+                        <span class="confirmar">¿Eliminar?</span>
+                        <button type="button" class="btn btn-peligro btn-sm" (click)="eliminarCategoria(c)" [disabled]="guardando()">Sí, eliminar</button>
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="confirmarEliminar.set(null)">No</button>
+                      } @else {
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="editarCategoria(c)">Renombrar</button>
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="eliminarCategoria(c)"
+                          [disabled]="c.productos > 0"
+                          [title]="c.productos > 0 ? 'La usan ' + c.productos + ' producto(s): cámbiales la categoría primero' : 'Eliminar categoría'">Eliminar</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="3" class="muted">No hay categorías.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- ===================== PROVEEDORES ===================== -->
+      @case ('proveedores') {
+        <section class="card config-card" data-testid="seccion-proveedores">
+          <h2>Proveedores</h2>
+          <p class="ayuda config-desc">
+            Aparecen al registrar ingresos por compra. No se borran porque tienen ingresos registrados: se desactivan.
+          </p>
+
+          <form class="agregar" (ngSubmit)="agregarProveedor()">
+            <input name="nuevo-proveedor" placeholder="Nuevo proveedor (ej: Carnes La Pradera)" maxlength="120"
+              [ngModel]="nuevoProveedor()" (ngModelChange)="nuevoProveedor.set($event)" aria-label="Nombre del nuevo proveedor" />
+            <button type="submit" class="btn btn-primario" [disabled]="!nuevoProveedor().trim() || guardando()">+ Agregar</button>
+          </form>
+
+          @if (error()) {
+            <div class="alerta alerta-error" role="alert">⚠ {{ error() }}</div>
+          }
+
+          <div class="tabla-datos-wrap">
+            <table class="tabla-datos">
+              <thead><tr><th>Proveedor</th><th class="num">Ingresos</th><th>Estado</th><th class="acciones-col">Acciones</th></tr></thead>
+              <tbody>
+                @for (p of proveedores(); track p.id_proveedor) {
+                  <tr [class.inactivo]="!p.estado_activo">
+                    <td class="celda-titulo">
+                      @if (editandoProveedor() === p.id_proveedor) {
+                        <input class="input-fila" maxlength="120" [ngModel]="nombreEditado()" (ngModelChange)="nombreEditado.set($event)"
+                          (keydown.enter)="guardarProveedor(p)" (keydown.escape)="editandoProveedor.set(null)" aria-label="Nuevo nombre" />
+                      } @else {
+                        {{ p.nombre }}
+                      }
+                    </td>
+                    <td class="num" data-label="Ingresos">{{ p.ingresos }}</td>
+                    <td data-label="Estado">
+                      <span class="badge" [class.badge-ok]="p.estado_activo">{{ p.estado_activo ? 'Activo' : 'Inactivo' }}</span>
+                    </td>
+                    <td class="acciones">
+                      @if (editandoProveedor() === p.id_proveedor) {
+                        <button type="button" class="btn btn-primario btn-sm" (click)="guardarProveedor(p)" [disabled]="guardando()">Guardar</button>
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="editandoProveedor.set(null)">Cancelar</button>
+                      } @else {
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="editarProveedor(p)">Renombrar</button>
+                        <button type="button" class="btn btn-secundario btn-sm" (click)="alternarProveedor(p)" [disabled]="guardando()">
+                          {{ p.estado_activo ? 'Desactivar' : 'Activar' }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="4" class="muted">No hay proveedores.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>
