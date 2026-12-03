@@ -3,7 +3,7 @@
  * Todos los campos son opcionales: solo se cambia lo que se envía.
  */
 import { Transform } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { MAX_MESAS } from '../configuracion.defaults';
 
 const limpiar = ({ value }: { value: unknown }) =>
@@ -48,4 +48,11 @@ export class ActualizarConfiguracionDto {
   @Min(1, { message: 'Debe haber al menos 1 mesa' })
   @Max(MAX_MESAS, { message: `El máximo es ${MAX_MESAS} mesas` })
   numero_mesas?: number;
+
+  /** Hora de Colombia (0 a 23) del cierre automático de pedidos vencidos; null = desactivado */
+  @ValidateIf((o: ActualizarConfiguracionDto) => o.hora_cierre_automatico !== undefined && o.hora_cierre_automatico !== null)
+  @IsInt({ message: 'La hora de cierre debe ser un número entero de 0 a 23' })
+  @Min(0, { message: 'La hora de cierre debe estar entre 0 y 23' })
+  @Max(23, { message: 'La hora de cierre debe estar entre 0 y 23' })
+  hora_cierre_automatico?: number | null;
 }

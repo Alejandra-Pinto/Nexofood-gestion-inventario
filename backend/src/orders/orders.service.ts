@@ -2,11 +2,12 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, QueryFailedError, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, LessThan, QueryFailedError, Repository } from 'typeorm';
 import { ItemInventario, TipoItem } from '../products/entities/item-inventario.entity';
 import {
   AdicionalSeleccionadoDto,
@@ -42,7 +43,8 @@ import {
   promocionVigente,
 } from './configuracion-linea';
 import { ESTADOS_PEDIDO_ACTIVO, MesaResumen } from './mesas';
-import { numeroMesasConfigurado } from '../configuracion/configuracion.defaults';
+import { horaCierreConfigurada, numeroMesasConfigurado } from '../configuracion/configuracion.defaults';
+import { inicioDelDiaColombia, MOTIVO_CIERRE_AUTOMATICO, tocaCierreAutomatico } from './pedidos-vencidos';
 import { RegistrarPagoDto } from './dto/registrar-pago.dto';
 import { MedioPago, MovimientoFinanciero, TipoMovimientoFinanciero } from '../finance/entities/movimiento-financiero.entity';
 import { UpdateEstadoDto } from './dto/update-estado.dto';
@@ -174,6 +176,8 @@ const formatoCantidad = (n: number) => String(Math.round(n * 1000) / 1000);
 
 @Injectable()
 export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
   /** Bloqueos en memoria por mesa para serializar peticiones concurrentes dentro del mismo proceso */
   private readonly mesaLocks = new Map<number, Promise<void>>();
 
@@ -662,6 +666,59 @@ export class OrdersService {
         total: Number(pedido.total_calculado),
       };
     });
+  }
+
+  // =========================================================================
+  // PEDIDOS VENCIDOS: abiertos (sin pagar ni anular) desde un día anterior
+  // =========================================================================
+
+  /** Pedidos activos creados antes de hoy (hora de Colombia), del más viejo al más reciente */
+  async pedidosVencidos(ahora: Date = new Date()): Promise<Pedido[]> {
+    return this.pedidosRepo.find({
+      where: {
+        estado_pedido: In(ESTADOS_PEDIDO_ACTIVO),
+        fecha_hora: LessThan(inicioDelDiaColombia(ahora)),
+      },
+      order: { fecha_hora: 'ASC' },
+    });
+  }
+
+  /**
+   * Anula con motivo los pedidos vencidos, solo a partir de la hora de cierre automático
+   * que el Administrador eligió en Configuración (por defecto 12 m.).
+   * Usa el flujo normal de anulación (queda registrado quién, cuándo y por qué) a nombre
+   * del primer administrador activo. Devuelve los ids de los pedidos anulados.
+   */
+  async cerrarPedidosVencidos(ahora: Date = new Date()): Promise<number[]> {
+    // La hora la define el Administrador en Configuración (null = cierre automático desactivado)
+    const horaCierre = await horaCierreConfigurada(this.dataSource);
+    if (horaCierre === null || !tocaCierreAutomatico(ahora, horaCierre)) return [];
+
+    const vencidos = await this.pedidosVencidos(ahora);
+    if (vencidos.length === 0) return [];
+
+    const filas: { id_usuario: number }[] = await this.dataSource.query(
+      `SELECT id_usuario FROM usuarios
+        WHERE rol = 'Administrador' AND estado_activo IS NOT FALSE
+        ORDER BY id_usuario LIMIT 1`,
+    );
+    const idAdministrador = filas[0]?.id_usuario;
+    if (!idAdministrador) {
+      this.logger.warn('No hay un administrador activo para registrar el cierre automático de pedidos vencidos');
+      return [];
+    }
+
+    const anulados: number[] = [];
+    for (const pedido of vencidos) {
+      try {
+        await this.anular(pedido.id_pedido, { motivo: MOTIVO_CIERRE_AUTOMATICO }, idAdministrador);
+        anulados.push(pedido.id_pedido);
+      } catch (error) {
+        // Si alguien lo cobró o anuló justo antes, se deja como está y se sigue con los demás
+        this.logger.warn(`No se pudo cerrar el pedido vencido #${pedido.id_pedido}: ${(error as Error).message}`);
+      }
+    }
+    return anulados;
   }
 
   async registrarPago(idPedido: number, dto: RegistrarPagoDto, idUsuario: number): Promise<ResultadoPago> {

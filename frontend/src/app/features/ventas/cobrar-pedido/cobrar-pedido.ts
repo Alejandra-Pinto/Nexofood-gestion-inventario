@@ -23,6 +23,8 @@ import {
   ResultadoPago,
 } from '../../../core/models/pedido.model';
 import { MSJ_SESION_EXPIRADA, MSJ_SIN_CONEXION } from '../../../core/utils/mensajes-error';
+import { esDeDiaAnterior } from '../../../core/utils/pedidos-vencidos';
+import { ConfiguracionService } from '../../../core/services/configuracion.service';
 
 @Component({
   selector: 'app-cobrar-pedido',
@@ -59,6 +61,15 @@ export class CobrarPedido {
   protected resultado = signal<ResultadoPago | null>(null);
 
   protected esEfectivo = computed(() => this.medio() === 'EFECTIVO');
+
+  /** Pedidos abiertos de días anteriores: se cobran o anulan; si no, el backend los anula a la hora de cierre */
+  /** Hora del cierre automático que eligió el Administrador (null = desactivado) */
+  protected readonly horaCierre = inject(ConfiguracionService).horaCierreTexto;
+  protected vencidos = computed(() => this.pedidos().filter((p) => esDeDiaAnterior(p.fecha_hora)));
+
+  protected esVencido(p: Pedido): boolean {
+    return esDeDiaAnterior(p.fecha_hora);
+  }
 
   /** Valor recibido como número (null si está vacío o no es válido) */
   protected recibidoNum = computed(() => {

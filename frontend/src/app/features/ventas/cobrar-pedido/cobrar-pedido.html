@@ -10,6 +10,27 @@
   </nav>
 </header>
 
+@if (vencidos().length > 0) {
+  <div class="aviso-vencidos" role="alert">
+    <strong>⚠ {{ vencidos().length }} {{ vencidos().length === 1 ? 'pedido quedó abierto' : 'pedidos quedaron abiertos' }} de días anteriores</strong>
+    <p>
+      Cóbrelos o anúlelos con motivo.
+      @if (horaCierre(); as hora) {
+        Si siguen abiertos a las {{ hora }}, el sistema los anulará automáticamente con el motivo
+        "Cierre automático" y las mesas quedarán libres.
+      }
+    </p>
+    <div class="aviso-pedidos">
+      @for (p of vencidos(); track p.id_pedido) {
+        <button type="button" class="chip-vencido" (click)="seleccionar(p)">
+          #{{ p.id_pedido }} · {{ p.numero_mesa ? 'Mesa ' + p.numero_mesa : 'Para llevar' }} ·
+          {{ p.fecha_hora | date: 'dd/MM h:mm a' }}
+        </button>
+      }
+    </div>
+  </div>
+}
+
 <div class="pagina">
   <!-- ===================== PEDIDOS POR COBRAR ===================== -->
   <section class="card lista">
@@ -49,7 +70,12 @@
                   <span class="nw">{{ p.detalles.length }} producto(s)</span>
                 </small>
               </span>
-              <span class="badge estado">{{ etiquetaEstado[p.estado_pedido] }}</span>
+              <span class="badges">
+                <span class="badge estado">{{ etiquetaEstado[p.estado_pedido] }}</span>
+                @if (esVencido(p)) {
+                  <span class="badge vencido">Día anterior</span>
+                }
+              </span>
             </button>
           </li>
         }

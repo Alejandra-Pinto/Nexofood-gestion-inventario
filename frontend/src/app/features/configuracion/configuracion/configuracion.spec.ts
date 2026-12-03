@@ -15,7 +15,7 @@ describe('Configuracion', () => {
   let html: HTMLElement;
   const api = `${environment.apiUrl}/configuracion`;
 
-  const config = { nombre_negocio: 'Chori Company', nit: null, direccion: null, telefono: null, numero_mesas: 8 };
+  const config = { nombre_negocio: 'Chori Company', nit: null, direccion: null, telefono: null, numero_mesas: 8, hora_cierre_automatico: 12 };
   const categorias = [
     { id_categoria: 2, nombre: 'Bebidas', productos: 3 },
     { id_categoria: 7, nombre: 'Postres', productos: 0 },
@@ -145,5 +145,35 @@ describe('Configuracion', () => {
     await render();
     expect(html.textContent).toContain('Inactivo');
     expect(boton('Activar')).toBeTruthy();
+  });
+
+  it('pedidos: cambia la hora del cierre automático', async () => {
+    await pestana('Pedidos');
+    const sel = html.querySelector('#cf-hora-cierre') as HTMLSelectElement;
+    expect(sel.selectedOptions[0].textContent?.trim()).toBe('12:00 m.');
+    sel.value = sel.options[15].value;
+    sel.dispatchEvent(new Event('change'));
+    await render();
+    expect(html.textContent).toContain('Desde las 3:00 p. m.');
+    (html.querySelector('[data-testid="guardar-cierre"]') as HTMLButtonElement).click();
+    const req = http.expectOne(api);
+    expect(req.request.body).toEqual({ hora_cierre_automatico: 15 });
+    req.flush({ ...config, hora_cierre_automatico: 15 });
+    await render();
+    expect(TestBed.inject(ConfiguracionService).horaCierreTexto()).toBe('3:00 p. m.');
+  });
+
+  it('pedidos: desactiva el cierre automático (envía null)', async () => {
+    await pestana('Pedidos');
+    (html.querySelector('[data-testid="cierre-activo"]') as HTMLInputElement).click();
+    await render();
+    expect(html.querySelector('#cf-hora-cierre')).toBeNull();
+    expect(html.textContent).toContain('Desactivado');
+    (html.querySelector('[data-testid="guardar-cierre"]') as HTMLButtonElement).click();
+    const req = http.expectOne(api);
+    expect(req.request.body).toEqual({ hora_cierre_automatico: null });
+    req.flush({ ...config, hora_cierre_automatico: null });
+    await render();
+    expect(TestBed.inject(ConfiguracionService).horaCierreTexto()).toBeNull();
   });
 });

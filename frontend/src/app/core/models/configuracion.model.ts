@@ -5,6 +5,8 @@ export interface ConfiguracionNegocio {
   direccion: string | null;
   telefono: string | null;
   numero_mesas: number;
+  /** Hora de Colombia (0-23) del cierre automático de pedidos vencidos; null = desactivado */
+  hora_cierre_automatico: number | null;
 }
 
 export type ActualizarConfiguracion = Partial<ConfiguracionNegocio>;
@@ -31,6 +33,7 @@ export const CONFIGURACION_POR_DEFECTO: ConfiguracionNegocio = {
   direccion: null,
   telefono: null,
   numero_mesas: 8,
+  hora_cierre_automatico: 12,
 };
 
 export const MAX_MESAS = 50;

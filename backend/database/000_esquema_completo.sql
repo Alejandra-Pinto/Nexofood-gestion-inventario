@@ -478,6 +478,8 @@ CREATE TABLE IF NOT EXISTS configuracion_negocio (
     direccion       VARCHAR(150),
     telefono        VARCHAR(30),
     numero_mesas    SMALLINT NOT NULL DEFAULT 8 CHECK (numero_mesas BETWEEN 1 AND 50),
+    hora_cierre_automatico SMALLINT DEFAULT 12
+        CONSTRAINT ck_hora_cierre_automatico CHECK (hora_cierre_automatico IS NULL OR hora_cierre_automatico BETWEEN 0 AND 23), -- NULL = desactivado (ver 015)
     actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
