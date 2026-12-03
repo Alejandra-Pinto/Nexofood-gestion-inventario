@@ -20,6 +20,7 @@ export const routes: Routes = [
       {
         path: 'productos',
         title: 'Productos',
+        canActivate: [permisoGuard('productos')],
         loadComponent: () =>
           import('./features/productos/items-lista/items-lista').then(
             (m) => m.ItemsLista,
@@ -29,6 +30,7 @@ export const routes: Routes = [
         // Detalle de un producto en pantalla propia (con botón "Volver a Productos")
         path: 'productos/:id',
         title: 'Detalle de producto',
+        canActivate: [permisoGuard('productos')],
         loadComponent: () =>
           import('./features/productos/item-detalle-pagina/item-detalle-pagina').then(
             (m) => m.ItemDetallePagina,
@@ -132,7 +134,7 @@ export const routes: Routes = [
       {
         path: 'reportes/inventario',
         title: 'Reporte de inventario',
-        canActivate: [rolGuard(['Administrador', 'Cajero'])],
+        canActivate: [rolGuard(['Administrador', 'Cajero']), permisoGuard('reportes')],
         loadComponent: () =>
           import('./features/reportes/reporte-inventario/reporte-inventario').then(
             (m) => m.ReporteInventario,
@@ -141,7 +143,7 @@ export const routes: Routes = [
       {
         path: 'reportes',
         title: 'Reportes',
-        canActivate: [rolGuard(['Administrador', 'Cajero'])],
+        canActivate: [rolGuard(['Administrador', 'Cajero']), permisoGuard('reportes')],
         loadComponent: () =>
           import('./features/reportes/reportes/reportes').then((m) => m.Reportes),
       },
@@ -204,4 +206,4 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/error/no-encontrado/no-encontrado').then((m) => m.NoEncontrado),
   },
-];
+];

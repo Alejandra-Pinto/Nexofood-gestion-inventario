@@ -382,14 +382,9 @@ INSERT INTO proveedor (nombre) VALUES
     ('Distribuidora Andina')
 ON CONFLICT DO NOTHING;
 
--- Usuarios de prueba iniciales (Password hash bcrypt compatible)
--- Contraseñas reales para iniciar sesión:
--- * alejandrapinto@unicauca.edu.co -> Admin123* (Administrador)
--- * admin@chori.com               -> admin123  (Administrador)
--- * juan@chori.com                -> Cajero123* (Cajero)
--- * cajero@chori.com              -> cajero123 (Cajero)
--- * juli@chori.com                -> Mesero123* (Mesero)
--- * mesero@chori.com              -> mesero123 (Mesero)
+-- Usuarios de prueba iniciales (las contraseñas van cifradas con bcrypt).
+-- Por seguridad las contraseñas NO se escriben en el repositorio: pídelas al equipo
+-- y cámbialas apenas entres (candado "Cambiar contraseña" en el menú).
 INSERT INTO usuarios (nombre, credencial, password, rol, permisos, estado_activo)
 VALUES
     ('Alejandra Pinto',       'alejandrapinto@unicauca.edu.co', '$2b$10$kQNR6IgFjg1iXMoSolGuSuJfNbVLPqT1YBYzolKL.mdjZ2kotCOIu', 'Administrador', ARRAY['productos', 'inventario', 'ventas', 'reportes', 'financiero'], TRUE),
