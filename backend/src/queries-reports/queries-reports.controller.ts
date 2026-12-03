@@ -13,7 +13,9 @@ import { FiltrosHistorialDto } from './dto/filtros-historial.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { RolUsuario } from '../users/entities/user.entity';
+import { RequierePermiso } from '../auth/decorators/permiso.decorator';
+import { PermisoGuard } from '../auth/guards/permiso.guard';
+import { PermisoUsuario, RolUsuario } from '../users/entities/user.entity';
 
 @Controller('queries-reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -28,6 +30,8 @@ export class QueriesReportsController {
 
   @Get('reportes/inventario')
   @Roles(RolUsuario.ADMINISTRADOR, RolUsuario.CAJERO)
+  @UseGuards(PermisoGuard)
+  @RequierePermiso(PermisoUsuario.REPORTES)
   reporteInventario(): Promise<ReporteInventarioResultado> {
     return this.service.reporteInventario();
   }

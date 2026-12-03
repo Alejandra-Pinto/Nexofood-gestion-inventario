@@ -24,7 +24,20 @@ describe('ConfiguracionService', () => {
     andWhere: jest.fn().mockReturnThis(),
     getOne: jest.fn(() => Promise.resolve(duplicado)),
   };
-  const configRepo = { findOne: jest.fn(), save: jest.fn((c) => Promise.resolve({ ...c, actualizado_en: new Date() })) };
+  // "Base de datos" en memoria para la fila de configuración
+  let fila: Record<string, unknown> | null;
+  const configRepo = {
+    findOne: jest.fn(() => Promise.resolve(fila ? { ...fila } : null)),
+    update: jest.fn((_w, cambios) => {
+      if (!fila) return Promise.resolve({ affected: 0 });
+      fila = { ...fila, ...cambios };
+      return Promise.resolve({ affected: 1 });
+    }),
+    save: jest.fn((c) => {
+      fila = { ...c };
+      return Promise.resolve({ ...c, actualizado_en: new Date() });
+    }),
+  };
   const categoriasRepo = {
     findOne: jest.fn(),
     save: jest.fn((c) => Promise.resolve({ id_categoria: 9, ...c })),
@@ -47,12 +60,13 @@ describe('ConfiguracionService', () => {
     direccion: null,
     telefono: null,
     numero_mesas: 8,
+    hora_cierre_automatico: 12,
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     duplicado = null;
-    configRepo.findOne.mockResolvedValue({ ...config });
+    fila = { ...config };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ConfiguracionService,
@@ -67,7 +81,7 @@ describe('ConfiguracionService', () => {
 
   describe('datos del negocio y mesas', () => {
     it('si la tabla no existe todavía, responde los valores por defecto (8 mesas)', async () => {
-      configRepo.findOne.mockRejectedValue({ code: '42P01' });
+      configRepo.findOne.mockRejectedValueOnce({ code: '42P01' });
       expect((await service.obtener()).numero_mesas).toBe(8);
     });
 
@@ -76,20 +90,20 @@ describe('ConfiguracionService', () => {
       expect(r.nombre_negocio).toBe('Chori Company Centro');
       expect(r.nit).toBe('900123456-7');
       expect(r.numero_mesas).toBe(8);
-      expect(configRepo.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+      expect(configRepo.update).toHaveBeenCalledWith({ id: 1 }, { nombre_negocio: 'Chori Company Centro', nit: '900123456-7' });
     });
 
     it('aumentar mesas no revisa pedidos', async () => {
       await service.actualizar({ numero_mesas: 12 });
       expect(dataSource.query).not.toHaveBeenCalled();
-      expect(configRepo.save).toHaveBeenCalledWith(expect.objectContaining({ numero_mesas: 12 }));
+      expect(configRepo.update).toHaveBeenCalledWith({ id: 1 }, { numero_mesas: 12 });
     });
 
     it('409 si al bajar mesas alguna que desaparece tiene pedido activo', async () => {
       dataSource.query.mockResolvedValue([{ numero_mesa: 7 }, { numero_mesa: 8 }]);
       await expect(service.actualizar({ numero_mesas: 6 })).rejects.toThrow(ConflictException);
       await expect(service.actualizar({ numero_mesas: 6 })).rejects.toThrow('7, 8');
-      expect(configRepo.save).not.toHaveBeenCalled();
+      expect(configRepo.update).not.toHaveBeenCalled();
     });
 
     it('bajar mesas libres sí se permite', async () => {
@@ -99,8 +113,32 @@ describe('ConfiguracionService', () => {
     });
 
     it('400 claro si falta crear la tabla al guardar', async () => {
-      configRepo.save.mockRejectedValueOnce({ code: '42P01' });
+      configRepo.update.mockRejectedValueOnce({ code: '42P01' });
       await expect(service.actualizar({ nombre_negocio: 'X' })).rejects.toThrow(BadRequestException);
+    });
+
+    it('guarda la hora de cierre automático y permite desactivarlo (null)', async () => {
+      expect((await service.actualizar({ hora_cierre_automatico: 18 })).hora_cierre_automatico).toBe(18);
+      expect((await service.actualizar({ hora_cierre_automatico: null })).hora_cierre_automatico).toBeNull();
+    });
+
+    it('si falta la columna de la hora (script 015) igual muestra la configuración con la hora por defecto', async () => {
+      configRepo.findOne.mockRejectedValueOnce({ code: '42703' });
+      dataSource.query.mockResolvedValueOnce([{ id: 1, nombre_negocio: 'Chori Company', numero_mesas: 9 }]);
+      const r = await service.obtener();
+      expect(r.numero_mesas).toBe(9);
+      expect(r.hora_cierre_automatico).toBe(12);
+    });
+
+    it('400 claro si se intenta guardar la hora sin la columna', async () => {
+      configRepo.update.mockRejectedValueOnce({ code: '42703' });
+      await expect(service.actualizar({ hora_cierre_automatico: 10 })).rejects.toThrow('015');
+    });
+
+    it('si la fila no existe, la crea', async () => {
+      fila = null;
+      await service.actualizar({ nit: '123' });
+      expect(configRepo.save).toHaveBeenCalled();
     });
   });
 
@@ -203,5 +241,13 @@ describe('ActualizarConfiguracionDto', () => {
     expect(await errores({ numero_mesas: 51 })).toContain('numero_mesas');
     expect(await errores({ nit: 'ABC' })).toContain('nit');
     expect(await errores({ nombre_negocio: '   ' })).toContain('nombre_negocio');
+    expect(await errores({ hora_cierre_automatico: 24 })).toContain('hora_cierre_automatico');
+    expect(await errores({ hora_cierre_automatico: 7.5 })).toContain('hora_cierre_automatico');
+  });
+
+  it('acepta la hora de cierre entre 0 y 23 o null (desactivado)', async () => {
+    expect(await errores({ hora_cierre_automatico: 0 })).toEqual([]);
+    expect(await errores({ hora_cierre_automatico: 23 })).toEqual([]);
+    expect(await errores({ hora_cierre_automatico: null })).toEqual([]);
   });
 });

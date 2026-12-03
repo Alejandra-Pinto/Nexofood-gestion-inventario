@@ -8,7 +8,9 @@ import { ReporteFinanciero } from './reporte-financiero';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { RolUsuario } from '../users/entities/user.entity';
+import { RequierePermiso } from '../auth/decorators/permiso.decorator';
+import { PermisoGuard } from '../auth/guards/permiso.guard';
+import { PermisoUsuario, RolUsuario } from '../users/entities/user.entity';
 
 @Controller('queries-reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -25,6 +27,8 @@ export class ReportesController {
   /** HU-6.2 · 200 con las ventas finalizadas del período (sin_ventas = true si no hubo) · 400 período inválido */
   @Get('ventas')
   @Roles(RolUsuario.ADMINISTRADOR, RolUsuario.CAJERO)
+  @UseGuards(PermisoGuard)
+  @RequierePermiso(PermisoUsuario.REPORTES)
   ventas(@Query() f: FiltrosPeriodoDto): Promise<ReporteVentas> {
     return f.id_item
       ? this.reportes.ventas(f.desde, f.hasta, f.id_item)

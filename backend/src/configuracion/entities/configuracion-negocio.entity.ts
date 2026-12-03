@@ -24,6 +24,10 @@ export class ConfiguracionNegocio {
   @Column({ name: 'numero_mesas', type: 'smallint' })
   numero_mesas: number;
 
+  /** Hora de Colombia (0-23) del cierre automático de pedidos vencidos; null = desactivado (script 015) */
+  @Column({ name: 'hora_cierre_automatico', type: 'smallint', nullable: true })
+  hora_cierre_automatico: number | null;
+
   @UpdateDateColumn({ name: 'actualizado_en', type: 'timestamptz' })
   actualizado_en: Date;
 }

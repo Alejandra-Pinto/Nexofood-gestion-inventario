@@ -11,6 +11,8 @@
       [attr.aria-selected]="pestana() === 'negocio'" (click)="cambiarPestana('negocio')">Negocio</button>
     <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'mesas'"
       [attr.aria-selected]="pestana() === 'mesas'" (click)="cambiarPestana('mesas')">Mesas</button>
+    <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'pedidos'"
+      [attr.aria-selected]="pestana() === 'pedidos'" (click)="cambiarPestana('pedidos')">Pedidos</button>
     <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'categorias'"
       [attr.aria-selected]="pestana() === 'categorias'" (click)="cambiarPestana('categorias')">Categorías</button>
     <button type="button" role="tab" class="segmento" [class.activa]="pestana() === 'proveedores'"
@@ -116,6 +118,51 @@
             }
             <button type="button" class="btn btn-primario" data-testid="guardar-mesas" (click)="guardarMesas()" [disabled]="guardando() || !mesasCambiaron()">
               {{ guardando() ? 'Guardando…' : 'Guardar mesas' }}
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- ===================== PEDIDOS: CIERRE AUTOMÁTICO ===================== -->
+      @case ('pedidos') {
+        <section class="card config-card" data-testid="seccion-pedidos">
+          <h2>Cierre automático de pedidos</h2>
+          <p class="ayuda config-desc">
+            Los pedidos que quedan abiertos de un día anterior (sin cobrar ni anular) se anulan solos a la hora
+            que elijas, con el motivo "Cierre automático", y sus mesas quedan libres. Hora de Colombia.
+          </p>
+
+          <label class="check-cierre">
+            <input type="checkbox" data-testid="cierre-activo" [checked]="cierreActivo()" (change)="cierreActivo.set(!cierreActivo()); error.set(null)" />
+            <span>Anular automáticamente los pedidos de días anteriores</span>
+          </label>
+
+          @if (cierreActivo()) {
+            <div class="campo hora-cierre">
+              <label for="cf-hora-cierre">Hora del cierre</label>
+              <select id="cf-hora-cierre" [ngModel]="horaCierre()" (ngModelChange)="horaCierre.set(+$event); error.set(null)">
+                @for (h of HORAS; track h.valor) {
+                  <option [ngValue]="h.valor">{{ h.texto }}</option>
+                }
+              </select>
+              <small class="ayuda">
+                Desde las {{ textoHoraCierre() }} el sistema revisa cada 15 minutos. Antes de esa hora la caja puede
+                cobrarlos o anularlos a mano; en Cobrar pedido aparecen con la etiqueta "Día anterior".
+              </small>
+            </div>
+          } @else {
+            <div class="alerta alerta-aviso">
+              Desactivado: los pedidos de días anteriores seguirán abiertos hasta que alguien los cobre o los anule.
+              El aviso en Cobrar pedido se sigue mostrando.
+            </div>
+          }
+
+          @if (error()) {
+            <div class="alerta alerta-error" role="alert">⚠ {{ error() }}</div>
+          }
+          <div class="config-botones">
+            <button type="button" class="btn btn-primario" data-testid="guardar-cierre" (click)="guardarCierre()" [disabled]="guardando() || !cierreCambio()">
+              {{ guardando() ? 'Guardando…' : 'Guardar' }}
             </button>
           </div>
         </section>

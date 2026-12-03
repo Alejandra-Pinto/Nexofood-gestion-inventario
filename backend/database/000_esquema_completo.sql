@@ -382,14 +382,9 @@ INSERT INTO proveedor (nombre) VALUES
     ('Distribuidora Andina')
 ON CONFLICT DO NOTHING;
 
--- Usuarios de prueba iniciales (Password hash bcrypt compatible)
--- Contraseñas reales para iniciar sesión:
--- * alejandrapinto@unicauca.edu.co -> Admin123* (Administrador)
--- * admin@chori.com               -> admin123  (Administrador)
--- * juan@chori.com                -> Cajero123* (Cajero)
--- * cajero@chori.com              -> cajero123 (Cajero)
--- * juli@chori.com                -> Mesero123* (Mesero)
--- * mesero@chori.com              -> mesero123 (Mesero)
+-- Usuarios de prueba iniciales (las contraseñas van cifradas con bcrypt).
+-- Por seguridad las contraseñas NO se escriben en el repositorio: pídelas al equipo
+-- y cámbialas apenas entres (candado "Cambiar contraseña" en el menú).
 INSERT INTO usuarios (nombre, credencial, password, rol, permisos, estado_activo)
 VALUES
     ('Alejandra Pinto',       'alejandrapinto@unicauca.edu.co', '$2b$10$kQNR6IgFjg1iXMoSolGuSuJfNbVLPqT1YBYzolKL.mdjZ2kotCOIu', 'Administrador', ARRAY['productos', 'inventario', 'ventas', 'reportes', 'financiero'], TRUE),
@@ -478,6 +473,8 @@ CREATE TABLE IF NOT EXISTS configuracion_negocio (
     direccion       VARCHAR(150),
     telefono        VARCHAR(30),
     numero_mesas    SMALLINT NOT NULL DEFAULT 8 CHECK (numero_mesas BETWEEN 1 AND 50),
+    hora_cierre_automatico SMALLINT DEFAULT 12
+        CONSTRAINT ck_hora_cierre_automatico CHECK (hora_cierre_automatico IS NULL OR hora_cierre_automatico BETWEEN 0 AND 23), -- NULL = desactivado (ver 015)
     actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

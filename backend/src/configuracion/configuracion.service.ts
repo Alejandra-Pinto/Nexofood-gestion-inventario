@@ -42,6 +42,8 @@ export interface ProveedorConUso {
 
 /** Código de Postgres cuando la tabla no existe (no se ha corrido el script 013) */
 const TABLA_NO_EXISTE = '42P01';
+/** Código de Postgres cuando falta una columna (no se ha corrido el script 015) */
+const COLUMNA_NO_EXISTE = '42703';
 
 @Injectable()
 export class ConfiguracionService {
@@ -57,13 +59,23 @@ export class ConfiguracionService {
 
   // ===================== Datos del negocio y mesas =====================
 
-  /** GET /configuracion -> si la tabla aún no existe responde los valores por defecto */
+  /**
+   * GET /configuracion
+   *  - Si la tabla aún no existe (script 014) responde los valores por defecto.
+   *  - Si falta la columna de la hora de cierre (script 015) responde lo demás y la hora por defecto.
+   */
   async obtener(): Promise<Omit<ConfiguracionNegocio, 'actualizado_en'>> {
     try {
       const config = await this.configRepo.findOne({ where: { id: 1 } });
-      return config ?? { ...CONFIGURACION_POR_DEFECTO };
+      return config ? { ...config } : { ...CONFIGURACION_POR_DEFECTO };
     } catch (e) {
-      if ((e as { code?: string })?.code === TABLA_NO_EXISTE) return { ...CONFIGURACION_POR_DEFECTO };
+      const code = (e as { code?: string })?.code;
+      if (code === TABLA_NO_EXISTE) return { ...CONFIGURACION_POR_DEFECTO };
+      if (code === COLUMNA_NO_EXISTE) {
+        const filas = await this.dataSource.query('SELECT * FROM configuracion_negocio WHERE id = 1');
+        const { actualizado_en: _, ...fila } = filas?.[0] ?? {};
+        return { ...CONFIGURACION_POR_DEFECTO, ...fila };
+      }
       throw e;
     }
   }
@@ -93,13 +105,20 @@ export class ConfiguracionService {
 
     const cambios = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined));
     try {
-      const guardado = await this.configRepo.save({ ...actual, ...cambios, id: 1 });
-      const { actualizado_en: _, ...resto } = guardado as ConfiguracionNegocio;
-      return resto;
+      // Solo se actualizan las columnas que llegaron (así funciona aunque falte una columna nueva)
+      const r = await this.configRepo.update({ id: 1 }, cambios);
+      if (!r.affected) await this.configRepo.save({ ...actual, ...cambios, id: 1 });
+      return this.obtener();
     } catch (e) {
-      if ((e as { code?: string })?.code === TABLA_NO_EXISTE) {
+      const code = (e as { code?: string })?.code;
+      if (code === TABLA_NO_EXISTE) {
         throw new BadRequestException(
           'Falta crear la tabla de configuración en la base de datos (script database/014_configuracion_negocio.sql).',
+        );
+      }
+      if (code === COLUMNA_NO_EXISTE) {
+        throw new BadRequestException(
+          'Falta agregar la hora de cierre en la base de datos (script database/015_hora_cierre_automatico.sql).',
         );
       }
       throw e;

@@ -18,6 +18,7 @@ import {
   ConfiguracionNegocio,
   ProveedorConUso,
 } from '../models/configuracion.model';
+import { textoHora } from '../utils/pedidos-vencidos';
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracionService {
@@ -36,6 +37,12 @@ export class ConfiguracionService {
     return [n.nit ? `NIT ${n.nit}` : '', n.direccion ?? '', n.telefono ? `Tel. ${n.telefono}` : '']
       .filter(Boolean)
       .join(' · ');
+  });
+
+  /** "12:00 m.", "3:00 p. m."… o null si el Administrador desactivó el cierre automático */
+  readonly horaCierreTexto = computed(() => {
+    const h = this.negocio().hora_cierre_automatico;
+    return h === null || h === undefined ? null : textoHora(h);
   });
 
   /** GET /configuracion -> actualiza `negocio` (si falla se quedan los valores por defecto) */

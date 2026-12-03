@@ -62,22 +62,25 @@ export class AuthService {
     return !!localStorage.getItem('access_token');
   }
 
+  /**
+   * Pantalla a la que entra cada usuario al iniciar sesión, según su rol y sus permisos (HU-1.4).
+   * Nunca manda a una pantalla que el usuario no tenga permitida.
+   */
   obtenerRutaInicial(): string {
     const usuario = this.usuarioActual();
     if (!usuario) return '/login';
+    if (usuario.rol === 'Administrador') return '/productos';
 
-    // En Sprint 1: Administrador y Cajero ingresan a Productos
-    if (usuario.rol === 'Administrador' || usuario.rol === 'Cajero') {
-      return '/productos';
+    const permisos = usuario.permisos ?? [];
+    if (permisos.includes('productos')) return '/productos';
+    if (permisos.includes('ventas')) {
+      // El cajero entra a cobrar; el mesero, a sus mesas (HU-3.1)
+      return usuario.rol === 'Cajero' ? '/ventas/cobrar' : '/ventas/mesas';
     }
-
-    // Mesero: si tiene permiso productos va a /productos
-    if (usuario.permisos?.includes('productos')) {
-      return '/productos';
-    }
-
-    // HU-3.1: el Mesero solo tiene Ventas -> entra a "Mis mesas"
-    return '/ventas/mesas';
+    if (permisos.includes('inventario')) return '/inventario';
+    if (usuario.rol === 'Cajero' && permisos.includes('reportes')) return '/reportes';
+    // Sin funcionalidades habilitadas: solo puede cambiar su contraseña
+    return '/cambiar-contrasena';
   }
 }
 

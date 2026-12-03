@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
+import { CierreAutomaticoService } from './cierre-automatico.service';
 import { Pedido } from './entities/pedido.entity';
 import { DetallePedido } from './entities/detalle-pedido.entity'; // Ruta del compañero
 import { MovimientoFinanciero } from '../finance/entities/movimiento-financiero.entity';
@@ -26,7 +27,7 @@ import { PedidoItemAdicional } from './entities/pedido-item-adicional.entity';
     ])
   ],
   controllers: [OrdersController],
-  providers: [OrdersService],
+  providers: [OrdersService, CierreAutomaticoService],
   exports: [OrdersService], // <-- Mantenemos el export por si otros módulos lo necesitan
 })
-export class OrdersModule {}
+export class OrdersModule {}

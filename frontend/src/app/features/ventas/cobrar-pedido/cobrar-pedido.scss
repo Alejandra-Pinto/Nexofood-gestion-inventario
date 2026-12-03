@@ -82,6 +82,34 @@ h2 { font-size: 1.15rem; }
 .estado { background: var(--aviso-suave); color: var(--aviso); }
 .nw { white-space: nowrap; }
 
+/* Pedidos de días anteriores: etiqueta y aviso */
+.badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.vencido { background: var(--error-suave); color: var(--error); }
+
+.aviso-vencidos {
+  margin: 20px 32px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--error-borde);
+  border-radius: 12px;
+  background: var(--error-suave);
+  color: var(--error);
+  p { margin: 4px 0 10px; font-size: 0.85rem; }
+}
+.aviso-pedidos { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-vencido {
+  padding: 6px 12px;
+  border: 1px solid var(--error-borde);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--error);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { background: var(--error-suave); }
+}
+@media (max-width: 720px) { .aviso-vencidos { margin: 12px 16px 0; } }
+
 .vacio {
   display: flex;
   flex-direction: column;
@@ -222,4 +250,32 @@ h2 { font-size: 1.15rem; }
   }
   /* Al enfocar un campo, el navegador lo deja visible por encima de la barra fija */
   .pago :is(input, select, textarea) { scroll-margin-bottom: 96px; }
+
+/* Pedidos de días anteriores: etiqueta y aviso */
+.badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.vencido { background: var(--error-suave); color: var(--error); }
+
+.aviso-vencidos {
+  margin: 20px 32px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--error-borde);
+  border-radius: 12px;
+  background: var(--error-suave);
+  color: var(--error);
+  p { margin: 4px 0 10px; font-size: 0.85rem; }
+}
+.aviso-pedidos { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-vencido {
+  padding: 6px 12px;
+  border: 1px solid var(--error-borde);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--error);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover { background: var(--error-suave); }
+}
+@media (max-width: 720px) { .aviso-vencidos { margin: 12px 16px 0; } }
 }

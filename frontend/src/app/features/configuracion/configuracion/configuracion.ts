@@ -4,6 +4,7 @@
  * Pestañas:
  *   - Negocio:     nombre, NIT, dirección y teléfono (salen en la comanda y los reportes)
  *   - Mesas:       cuántas mesas tiene el local (las ve el mesero en "Mis mesas")
+ *   - Pedidos:     hora del cierre automático de pedidos de días anteriores (o desactivarlo)
  *   - Categorías:  crear, renombrar y eliminar (solo si ningún producto la usa)
  *   - Proveedores: crear, renombrar y activar/desactivar (no se borran: tienen ingresos)
  */
@@ -13,8 +14,9 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { ConfiguracionService } from '../../../core/services/configuracion.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { CategoriaConUso, MAX_MESAS, ProveedorConUso } from '../../../core/models/configuracion.model';
+import { textoHora } from '../../../core/utils/pedidos-vencidos';
 
-export type PestanaConfig = 'negocio' | 'mesas' | 'categorias' | 'proveedores';
+export type PestanaConfig = 'negocio' | 'mesas' | 'pedidos' | 'categorias' | 'proveedores';
 
 /** Mensaje legible a partir del error del backend */
 export function mensajeError(e: HttpErrorResponse, porDefecto: string): string {
@@ -56,6 +58,17 @@ export class Configuracion {
   protected readonly listaMesas = computed(() => Array.from({ length: this.mesas() }, (_, i) => i + 1));
   protected readonly mesasCambiaron = computed(() => this.mesas() !== this.negocio().numero_mesas);
 
+  // ---------- Pedidos: cierre automático ----------
+  protected readonly HORAS = Array.from({ length: 24 }, (_, h) => ({ valor: h, texto: textoHora(h) }));
+  protected cierreActivo = signal(true);
+  protected horaCierre = signal(12);
+  protected readonly cierreCambio = computed(() => {
+    const guardada = this.negocio().hora_cierre_automatico;
+    const nueva = this.cierreActivo() ? this.horaCierre() : null;
+    return nueva !== (guardada ?? null);
+  });
+  protected readonly textoHoraCierre = computed(() => textoHora(this.horaCierre()));
+
   // ---------- Categorías ----------
   protected categorias = signal<CategoriaConUso[]>([]);
   protected nuevaCategoria = signal('');
@@ -84,6 +97,8 @@ export class Configuracion {
           telefono: c.telefono ?? '',
         });
         this.mesas.set(c.numero_mesas);
+        this.cierreActivo.set(c.hora_cierre_automatico !== null && c.hora_cierre_automatico !== undefined);
+        this.horaCierre.set(c.hora_cierre_automatico ?? 12);
         this.cargando.set(false);
       },
       error: () => {
@@ -130,6 +145,16 @@ export class Configuracion {
     if (this.guardando() || !this.mesasCambiaron()) return;
     this.guardar({ numero_mesas: this.mesas() }, `Ahora el local tiene ${this.mesas()} mesas`, () =>
       this.mesas.set(this.negocio().numero_mesas),
+    );
+  }
+
+  // ===================== Pedidos: cierre automático =====================
+  guardarCierre(): void {
+    if (this.guardando() || !this.cierreCambio()) return;
+    const hora = this.cierreActivo() ? Number(this.horaCierre()) : null;
+    this.guardar(
+      { hora_cierre_automatico: hora },
+      hora === null ? 'Cierre automático desactivado' : `Cierre automático a las ${textoHora(hora)}`,
     );
   }
 
