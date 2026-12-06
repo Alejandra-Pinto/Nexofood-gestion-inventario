@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CORVSOFT · Equipo de desarrollo de NexoFood</title>
+  <meta name="description" content="CORVSOFT es el equipo de estudiantes de Ingeniería de Sistemas de la Universidad del Cauca que construyó NexoFood, el sistema de inventario, pedidos y finanzas de Chori Company.">
+  <link rel="icon" type="image/png" href="assets/img/corvsoft-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#inicio" aria-label="CORVSOFT, ir al inicio">
+        <img src="assets/img/corvsoft-mark.png" alt="" width="44" height="33">
+        <span>CORV<b>SOFT</b></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">
+        <span class="sr">Abrir menú</span>
+        <span class="menu-btn__bars" aria-hidden="true"></span>
+      </button>
+      <nav class="menu" id="menu" aria-label="Secciones">
+        <a href="#nosotros">Nosotros</a>
+        <a href="#proyecto">Proyecto</a>
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#tecnologias">Tecnologías</a>
+        <a href="#metodologia">Metodología</a>
+        <a href="#equipo">Equipo</a>
+        <a href="#documentacion">Documentación</a>
+        <a href="#contacto" class="menu__cta">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- INICIO -->
+    <section class="hero" id="inicio">
+      <svg class="hero__circuit" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke-linecap="round">
+          <path class="trace t1" d="M1210 110 H930 L880 160 H760"/>
+          <path class="trace t2 teal" d="M1210 230 H960 L900 290 H780"/>
+          <path class="trace t3" d="M1210 380 H990 L930 440 H800"/>
+          <path class="trace t4 teal" d="M1210 500 H1000 L940 560 H740"/>
+          <path class="trace t5" d="M1210 600 H1060 L1020 640"/>
+        </g>
+        <g class="nodes">
+          <circle cx="760" cy="160" r="7"/>
+          <circle class="teal" cx="780" cy="290" r="7"/>
+          <circle cx="800" cy="440" r="7"/>
+          <circle class="teal" cx="740" cy="560" r="7"/>
+        </g>
+      </svg>
+      <div class="wrap hero__inner">
+        <div class="hero__text">
+          <p class="hero__kicker">Proyecto I de Ingeniería de Sistemas, Universidad del Cauca</p>
+          <h1>Convertimos procesos en soluciones digitales inteligentes.</h1>
+          <p class="hero__lead">Somos CORVSOFT, un equipo de seis estudiantes de Ingeniería de Sistemas. Construimos NexoFood, el sistema que reemplazó las hojas de Excel de Chori Company por una plataforma de inventario, pedidos, comandas y finanzas.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#proyecto">Conoce NexoFood</a>
+            <a class="btn btn--ghost" href="https://github.com/Alejandra-Pinto/Nexofood-gestion-inventario" target="_blank" rel="noopener">Ver en GitHub</a>
+          </div>
+        </div>
+        <div class="hero__mark">
+          <img src="assets/img/corvsoft-mark.png" alt="Logo de CORVSOFT: un cuervo con trazos de circuito" width="330" height="255">
+        </div>
+      </div>
+    </section>
+
+    <!-- NOSOTROS -->
+    <section class="section" id="nosotros">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <h2>Inteligencia, adaptación y software.</h2>
+            <p class="lead">CORVSOFT viene de <em>Corvus</em>, el género de los cuervos, aves asociadas con la inteligencia, la observación y la capacidad de resolver problemas. “SOFT” es lo que hacemos: software. El nombre resume cómo queremos trabajar: observar el problema real antes de escribir una línea de código.</p>
+          </div>
+          <img class="split__logo" src="assets/img/logo-corvsoft-claro.jpg" alt="Logo completo de CORVSOFT con el eslogan Soluciones digitales inteligentes" width="1600" height="829" loading="lazy">
+        </div>
+
+        <div class="mv">
+          <article>
+            <h3>Misión</h3>
+            <p>Desarrollar soluciones de software de calidad que permitan a nuestros clientes transformar sus ideas, necesidades y procesos en productos digitales funcionales, accesibles y eficientes, con tecnologías actuales, buenas prácticas de ingeniería y trabajo colaborativo.</p>
+          </article>
+          <article>
+            <h3>Visión</h3>
+            <p>Ser un equipo de desarrollo reconocido por crear soluciones web y móviles innovadoras, confiables y centradas en sus usuarios, con relaciones sólidas con nuestros clientes y en constante adaptación a la evolución tecnológica.</p>
+          </article>
+        </div>
+
+        <h3 class="subhead">Nuestros valores</h3>
+        <dl class="values">
+          <div><dt>Innovación</dt><dd>Buscamos nuevas formas de resolver problemas con tecnología.</dd></div>
+          <div><dt>Responsabilidad</dt><dd>Cumplimos lo que prometemos y respondemos por nuestro trabajo.</dd></div>
+          <div><dt>Adaptabilidad</dt><dd>Nos ajustamos a cada proyecto y a los cambios del entorno.</dd></div>
+          <div><dt>Calidad</dt><dd>Cada entrega debe ser funcional, segura y confiable.</dd></div>
+          <div><dt>Trabajo en equipo</dt><dd>La comunicación y la colaboración dan mejores resultados.</dd></div>
+          <div><dt>Integridad</dt><dd>Actuamos con transparencia y respeto con clientes y compañeros.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- PROYECTO -->
+    <section class="section section--tint" id="proyecto">
+      <div class="wrap">
+        <h2>NexoFood: del Excel a un sistema integrado.</h2>
+        <div class="story">
+          <div class="story__item">
+            <h3>El cliente</h3>
+            <p>Chori Company es una choripanería dirigida por David Tapias. Atiende con meseros en mesa, cobra en caja y prepara en cocina.</p>
+          </div>
+          <div class="story__item">
+            <h3>El problema</h3>
+            <p>El inventario, las ventas y los movimientos de dinero se llevaban en archivos de Excel separados. No había forma de saber a tiempo qué productos se estaban agotando, y consolidar las ventas del día tomaba trabajo manual y generaba inconsistencias.</p>
+          </div>
+          <div class="story__item">
+            <h3>La solución</h3>
+            <p>NexoFood centraliza la operación en un solo sistema. El mesero toma el pedido desde el celular, la comanda se imprime sola en cocina, el cajero cobra y registra el medio de pago, el inventario se descuenta y el administrador consulta finanzas y reportes. Cada rol ve solo lo que le corresponde, y los costos de fabricación son confidenciales del administrador.</p>
+          </div>
+        </div>
+
+        <ul class="facts" aria-label="Cifras del proyecto">
+          <li><strong>34</strong><span>historias de usuario</span></li>
+          <li><strong>12</strong><span>requisitos funcionales</span></li>
+          <li><strong>4</strong><span>sprints de desarrollo</span></li>
+          <li><strong>3</strong><span>roles: administrador, cajero y mesero</span></li>
+          <li><strong>190+</strong><span>commits en GitHub</span></li>
+          <li><strong>14</strong><span>semanas de trabajo</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FUNCIONALIDADES -->
+    <section class="section" id="funcionalidades">
+      <div class="wrap">
+        <h2>Todo lo que pasa en el local, en un solo lugar.</h2>
+        <p class="lead">Elige un módulo para ver cómo luce en los prototipos validados con el cliente.</p>
+
+        <div class="viewer">
+          <div class="viewer__tabs" role="tablist" aria-label="Módulos de NexoFood">
+            <button role="tab" aria-selected="true" aria-controls="panel" id="tab-inv" data-img="assets/img/proto-inventario.png" data-alt="Prototipo de la pantalla Productos e inventario de NexoFood">
+              <span class="viewer__name">Productos e inventario</span>
+              <span class="viewer__desc">Catálogo de productos e insumos, stock en tiempo real y alertas cuando un ítem llega a su mínimo.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-mov" data-img="assets/img/proto-ingreso.png" data-alt="Prototipo del formulario para registrar un ingreso de inventario">
+              <span class="viewer__name">Movimientos de inventario</span>
+              <span class="viewer__desc">Ingresos por compra a proveedor o producción propia, y salidas por merma o consumo interno.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-ped" data-img="assets/img/proto-historial.png" data-alt="Prototipo del historial de pedidos con filtros">
+              <span class="viewer__name">Pedidos por mesa</span>
+              <span class="viewer__desc">El mesero arma el pedido desde el celular, con adicionales, combos, promociones y notas; puede modificarlo o anularlo con motivo.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-com" data-img="assets/img/proto-comanda.png" data-alt="Prototipo de la comanda de cocina y el comprobante de pago">
+              <span class="viewer__name">Comandas, impresión y cobro</span>
+              <span class="viewer__desc">Cada pedido genera su comanda y el agente de impresión la envía a la impresora térmica de cocina. El cajero cobra en efectivo, transferencia, Nequi, Daviplata o tarjeta.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-fin" data-img="assets/img/proto-financiero.png" data-alt="Prototipo de la pantalla Control financiero con ingresos, egresos y saldo neto">
+              <span class="viewer__name">Control financiero</span>
+              <span class="viewer__desc">Registro de ingresos y egresos manuales, saldo neto y desglose por medio de pago.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-rep" data-img="assets/img/proto-reportes.png" data-alt="Prototipo del reporte de productos más vendidos">
+              <span class="viewer__name">Historial y reportes</span>
+              <span class="viewer__desc">Historial filtrable de pedidos y reportes de ventas, inventario y productos más vendidos, descargables en Excel y PDF.</span>
+            </button>
+            <button role="tab" aria-selected="false" aria-controls="panel" id="tab-usu" data-img="assets/img/proto-usuarios.png" data-alt="Prototipo de la gestión de usuarios y permisos">
+              <span class="viewer__name">Usuarios y permisos</span>
+              <span class="viewer__desc">Registro de usuarios con rol de administrador, cajero o mesero, y permisos ajustables por persona.</span>
+            </button>
+          </div>
+          <figure class="viewer__screen" id="panel" role="tabpanel" aria-labelledby="tab-inv">
+            <div class="viewer__chrome" aria-hidden="true"><i></i><i></i><i></i><span>nexofood</span></div>
+            <img id="viewerImg" src="assets/img/proto-inventario.png" alt="Prototipo de la pantalla Productos e inventario de NexoFood" width="1470" height="1002">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECNOLOGÍAS -->
+    <section class="section section--dark" id="tecnologias">
+      <div class="wrap">
+        <h2>Una arquitectura cliente-servidor, pensada para operar con bajo costo.</h2>
+        <p class="lead">Así viaja un pedido: del celular del mesero a la API, de la API a la base de datos y, por medio del agente de impresión, hasta la impresora de cocina.</p>
+
+        <div class="arch" role="img" aria-label="Diagrama de arquitectura: los usuarios usan el frontend Angular en Vercel, que llama a la API NestJS en Render; la API guarda en PostgreSQL y envía las comandas al agente Electron, que imprime en la impresora térmica de cocina.">
+          <div class="arch__col">
+            <div class="arch__box arch__box--user"><b>Mesero</b><span>celular</span></div>
+            <div class="arch__box arch__box--user"><b>Cajero y administrador</b><span>computador</span></div>
+          </div>
+          <div class="arch__link" aria-hidden="true"></div>
+          <div class="arch__col">
+            <div class="arch__box"><b>Angular</b><span>Frontend en Vercel</span></div>
+          </div>
+          <div class="arch__link" aria-hidden="true"></div>
+          <div class="arch__col">
+            <div class="arch__box arch__box--core"><b>NestJS</b><span>API REST con JWT, en Render</span></div>
+          </div>
+          <div class="arch__link arch__link--split" aria-hidden="true"></div>
+          <div class="arch__col">
+            <div class="arch__box"><b>PostgreSQL</b><span>Datos con TypeORM</span></div>
+            <div class="arch__box"><b>Electron</b><span>Agente que imprime las comandas en cocina</span></div>
+          </div>
+        </div>
+
+        <h3 class="subhead">Herramientas de trabajo</h3>
+        <ul class="tools">
+          <li><b>Jest</b> pruebas unitarias y de integración del backend</li>
+          <li><b>Jira</b> backlog, sprints e historias de usuario</li>
+          <li><b>GitHub</b> código, ramas y pull requests</li>
+          <li><b>Figma</b> prototipos validados con el cliente</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- METODOLOGÍA -->
+    <section class="section" id="metodologia">
+      <div class="wrap">
+        <h2>Scrum, sprint a sprint, con el cliente en cada revisión.</h2>
+        <p class="lead">Trabajamos con Scrum en sprints de tres semanas. Cada sprint empieza con una planificación sobre el Product Backlog priorizado, sigue con reuniones de seguimiento y termina con una Sprint Review, donde presentamos el incremento al Product Owner y al cliente, y una retrospectiva para mejorar el siguiente sprint. Las historias de usuario tienen criterios de aceptación verificables y se gestionan en Jira.</p>
+
+        <ul class="events">
+          <li><b>Sprint Planning</b><span>Elegimos y estimamos las historias del sprint.</span></li>
+          <li><b>Seguimiento semanal</b><span>Revisamos avances e impedimentos.</span></li>
+          <li><b>Sprint Review</b><span>Mostramos el incremento al cliente.</span></li>
+          <li><b>Retrospectiva</b><span>Acordamos qué mejorar en el siguiente sprint.</span></li>
+        </ul>
+
+        <ol class="timeline" aria-label="Línea de tiempo de los sprints">
+          <li><span class="timeline__when">7 sep – 20 sep</span><b>Sprint 0</b><span>Requisitos, Product Backlog inicial, modelo de datos y prototipos.</span></li>
+          <li><span class="timeline__when">21 sep – 11 oct</span><b>Sprint 1</b><span>Usuarios, control de acceso por roles e inventario base.</span></li>
+          <li><span class="timeline__when">12 oct – 1 nov</span><b>Sprint 2</b><span>Flujo de pedidos mesero–cajero e impresión automática de comandas.</span></li>
+          <li><span class="timeline__when">2 nov – 22 nov</span><b>Sprint 3</b><span>Ventas, alertas de stock, proveedores, ingresos y egresos.</span></li>
+          <li><span class="timeline__when">23 nov – 7 dic</span><b>Sprint 4</b><span>Reportes, despliegue, manuales, pruebas con usuarios y cierre.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- EQUIPO -->
+    <section class="section section--tint" id="equipo">
+      <div class="wrap">
+        <h2>Seis personas, un mismo producto.</h2>
+        <p class="lead">Cada integrante tiene un rol Scrum y un rol dentro de CORVSOFT, pero todos programamos, probamos y documentamos según lo pida cada sprint.</p>
+
+        <ul class="team">
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">AP</span>
+            <div>
+              <h3>Alejandra Pinto Beltrán</h3>
+              <p class="person__roles">Scrum Master <span>Líder</span></p>
+              <p>Facilita las ceremonias Scrum y coordina al equipo. Desarrolló la modificación y anulación de pedidos y el cierre de sesión.</p>
+              <p class="person__links"><a href="https://github.com/Alejandra-Pinto" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </li>
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">YH</span>
+            <div>
+              <h3>Yezid Esteban Hernández Galeano</h3>
+              <p class="person__roles">Product Owner <span>Product Manager</span></p>
+              <p>Prioriza el backlog y es el enlace con el cliente. Desarrolló adicionales y combos, el versionado de comandas y la confidencialidad de costos.</p>
+              <p class="person__links"><a href="https://github.com/yezidhernandez" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/yezid-esteban" target="_blank" rel="noopener">LinkedIn</a></p>
+            </div>
+          </li>
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">JM</span>
+            <div>
+              <h3>Juan Esteban Mera Mera</h3>
+              <p class="person__roles">Developer, analista <span>Web Master</span></p>
+              <p>Análisis y modelado de requisitos. Desarrolló los estados del pedido y la generación automática de comandas.</p>
+            </div>
+          </li>
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">KS</span>
+            <div>
+              <h3>Anyi Katherine Sánchez Yasnó</h3>
+              <p class="person__roles">Developer, frontend y UI <span>Secretaria</span></p>
+              <p>Diseño y desarrollo de interfaces. Desarrolló el registro de pedidos y el registro del medio de pago.</p>
+              <p class="person__links"><a href="https://github.com/14Katherine" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </li>
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">JP</span>
+            <div>
+              <h3>Jhonatan Palacios Gómez</h3>
+              <p class="person__roles">Developer, backend <span>Interventor del proyecto</span></p>
+              <p>Lógica del servidor, base de datos e integraciones. Desarrolló el envío de comandas a la impresora térmica y redactó el manual de usuario.</p>
+              <p class="person__links"><a href="https://github.com/JhonatanPG19" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </li>
+          <li class="person">
+            <span class="person__avatar" aria-hidden="true">VV</span>
+            <div>
+              <h3>Vivian Karina Vargas Valbuena</h3>
+              <p class="person__roles">Developer, tester <span>Moderadora</span></p>
+              <p>Diseño y ejecución de pruebas funcionales y control de calidad en cada historia de usuario.</p>
+              <p class="person__links"><a href="https://github.com/vivian4416" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- DOCUMENTACIÓN -->
+    <section class="section" id="documentacion">
+      <div class="wrap">
+        <h2>Todo el proyecto, a un clic.</h2>
+        <ul class="docs">
+          <li>
+            <a href="https://github.com/Alejandra-Pinto/Nexofood-gestion-inventario" target="_blank" rel="noopener">
+              <b>Repositorio de NexoFood</b>
+              <span>Código fuente del backend, el frontend y el agente de impresión.</span>
+              <em>GitHub</em>
+            </a>
+          </li>
+          <li>
+            <a href="docs/manual-de-usuario.pdf" target="_blank" rel="noopener">
+              <b>Manual de usuario</b>
+              <span>Guía de uso por rol, desde los usuarios hasta los reportes.</span>
+              <em>PDF</em>
+            </a>
+          </li>
+          <li>
+            <a href="docs/soporte-y-garantias.pdf" target="_blank" rel="noopener">
+              <b>Soporte y garantías</b>
+              <span>Garantía de 30 días, niveles de servicio y canales de atención.</span>
+              <em>PDF</em>
+            </a>
+          </li>
+          <li>
+            <a href="docs/plan-de-desarrollo.pdf" target="_blank" rel="noopener">
+              <b>Plan de desarrollo</b>
+              <span>Alcance, metodología, cronograma y riesgos del proyecto.</span>
+              <em>PDF</em>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="section section--dark contact" id="contacto">
+      <div class="wrap contact__inner">
+        <div>
+          <h2>¿Hablamos?</h2>
+          <p class="lead">Si quieres conocer más sobre NexoFood o sobre cómo trabajamos, escríbenos. Respondemos desde la Universidad del Cauca, en Popayán.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="mailto:yezidhernandez@unicauca.edu.co?subject=Contacto%20desde%20la%20web%20de%20CORVSOFT">Escríbenos</a>
+            <a class="btn btn--ghost" href="https://github.com/Alejandra-Pinto/Nexofood-gestion-inventario" target="_blank" rel="noopener">Repositorio en GitHub</a>
+          </div>
+          <p class="contact__mail">yezidhernandez@unicauca.edu.co</p>
+        </div>
+        <div class="contact__uni">
+          <img src="assets/img/unicauca.png" alt="Escudo de la Universidad del Cauca" width="138" height="153" loading="lazy">
+          <p>Programa de Ingeniería de Sistemas<br>Facultad de Ingeniería Electrónica y Telecomunicaciones<br>Universidad del Cauca, Popayán</p>
+          <p class="contact__teacher">Docente del curso: Ing. Miguel Ángel Niño</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <img src="assets/img/corvsoft-horizontal.png" alt="CORVSOFT, soluciones digitales inteligentes" width="863" height="255" loading="lazy">
+      <p>Proyecto I, Ingeniería de Sistemas, Universidad del Cauca, 2026.</p>
+      <a href="#inicio">Volver arriba</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
