@@ -236,6 +236,13 @@ p { margin: 0 0 1rem; }
 .docs span { color: var(--muted); }
 .docs em { font-style: normal; font-size: .85rem; font-weight: 600; color: var(--teal-dark); justify-self: end; }
 
+/* Videotutoriales */
+.videos__intro { color: var(--muted); }
+.videos { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .75rem; }
+.videos a { display: flex; align-items: center; gap: .75rem; min-height: 56px; padding: .75rem 1rem; border: 1px solid #d9e2e9; border-radius: 8px; text-decoration: none; color: var(--ink); font-weight: 600; }
+.videos a:hover { border-color: var(--teal); color: var(--teal-dark); }
+.videos__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--night); color: var(--teal-light); font-family: var(--display); font-size: .85rem; flex: none; }
+
 /* Contacto */
 .contact__inner { display: grid; grid-template-columns: 1.3fr .7fr; gap: 3rem; align-items: center; }
 .contact__mail { margin-top: 1.25rem; color: var(--on-dark-muted); font-size: .95rem; }
