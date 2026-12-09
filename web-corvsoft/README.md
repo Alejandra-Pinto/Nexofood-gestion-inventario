@@ -37,5 +37,5 @@ Si el repositorio es público: **Settings → Pages → Deploy from a branch →
 
 - Confirmar el correo de contacto (hoy usa el institucional del Product Owner).
 - Agregar el GitHub de Juan Esteban Mera si lo tiene.
-- Enlazar el manual técnico (TF-08) en `#documentacion` cuando esté en Drive. Los videotutoriales ya están enlazados.
+- Manual técnico y videotutoriales ya enlazados (Google Drive).
 - Si el repositorio es privado, el enlace "Ver en GitHub" dará 404 a los visitantes.
